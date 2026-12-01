@@ -1,3 +1,8 @@
+// [GOAP Attempt 1 - DESACTIVADO] Archivo comentado entero para desacoplar GOAP del resto del juego.
+// Tipos que declaraba: SubGoal, GAgent. Los 5 archivos de esta carpeta se referencian entre sí: reactivarlos todos juntos.
+// Usaba el A* (PathRequestManager, PathRequest y SmoothPath); el A* no depende de GOAP.
+// Para reactivarlo: borrar la línea "/*" de abajo y la última línea del archivo (cierre del comentario de bloque).
+/*
 using UnityEngine;
 using System.Linq;
 using System.Collections.Generic;
@@ -282,3 +287,4 @@ public class GAgent : MonoBehaviour, IServiceConsumer
         return ServiceLocator.Instance.TryGet(out _aStarManager);
     }
 }
+*/
