@@ -10,11 +10,11 @@ public enum Beliefs
 public class AgentBeliefs
 {
     public Beliefs Name {get;}
-    private Func<bool> _consition = () => false;
+    private Func<bool> _condition = () => false;
     private Func<Vector3> _observedLocation = () => Vector3.zero;
 
     public Vector3 Location => _observedLocation();
-    public bool Evaluate() => _consition();
+    public bool Evaluate() => _condition();
 
     private AgentBeliefs(Beliefs name)
     {
@@ -34,7 +34,7 @@ public class AgentBeliefs
         {
             // Al ser Builder una clase añidada a AgentBeliefs, podemos asignar valores a varaibles privadas de AgentBeliefs
             // Desde Builder
-            _belief._consition = condition;
+            _belief._condition = condition;
             return this;
         }
 
@@ -86,6 +86,14 @@ public sealed class BeliefFactory
         _beliefs.Add(key, new AgentBeliefs.Builder(key).
                     WithConditions(() => InRangeOf(locationCondition, distance)).
                     WithLocation(() => locationCondition).
+                    Build());
+    }
+
+    public void AddSensorBeliefs(Beliefs key, Sensor sensor)
+    {
+        _beliefs.Add(key, new AgentBeliefs.Builder(key).
+                    WithConditions(() => sensor.IsTargetInRange).
+                    WithLocation(() => sensor.TargetPosition).
                     Build());
     }
 
