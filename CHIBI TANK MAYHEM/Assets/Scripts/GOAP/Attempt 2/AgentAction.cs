@@ -1,8 +1,14 @@
 using System.Collections.Generic;
 
+public enum ActionName 
+{ 
+    Relax,
+    Wander
+}
+
 public class AgentAction
 {
-    public Beliefs Name;
+    public ActionName Name;
     public float Cost;
     public bool Complete => _strategy.Complete;
 
@@ -12,7 +18,7 @@ public class AgentAction
 
     private IActionStrategy _strategy;
 
-    private AgentAction(Beliefs name)
+    private AgentAction(ActionName name)
     {
         Name = name;
     }
@@ -37,7 +43,7 @@ public class AgentAction
     {
         private readonly AgentAction _action;
 
-        public Builder(Beliefs name)
+        public Builder(ActionName name)
         {
             _action = new AgentAction(name) {Cost = 1};
         }
@@ -54,9 +60,9 @@ public class AgentAction
             return this;
         }
 
-        public Builder WithEffects(HashSet<AgentBeliefs> effects)
+        public Builder AddEffect(AgentBeliefs effect)
         {
-            _action.Effects = effects;
+            _action.Effects.Add(effect);
             return this;
         }
 

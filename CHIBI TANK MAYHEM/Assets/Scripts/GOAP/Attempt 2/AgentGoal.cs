@@ -1,12 +1,19 @@
 using System.Collections.Generic;
 
+public enum GoalName   
+{ 
+    ChillOut, 
+    Wander, 
+    SeekAndDestroy 
+}
+
 public class AgentGoal
 {
-    public Beliefs name;
+    public GoalName name;
     public float priority;
     public HashSet<AgentBeliefs> DesiredEffects {get;} = new();
 
-    private AgentGoal(Beliefs name)
+    private AgentGoal(GoalName name)
     {
         this.name = name;
     }
@@ -15,7 +22,7 @@ public class AgentGoal
     {
         private readonly AgentGoal _goal;
 
-        public Builder(Beliefs name)
+        public Builder(GoalName name)
         {
             _goal = new AgentGoal(name);
         }

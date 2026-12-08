@@ -4,7 +4,9 @@ using System.Collections.Generic;
 
 public enum Beliefs
 {
-    None
+    None,
+    AgentIdle,
+    AgentMoving
 }
 
 public class AgentBeliefs
@@ -14,6 +16,8 @@ public class AgentBeliefs
     private Func<Vector3> _observedLocation = () => Vector3.zero;
 
     public Vector3 Location => _observedLocation();
+
+    //Si la condición es verdadera, la acción ligada a esta creencia puede ser ejecutada.
     public bool Evaluate() => _condition();
 
     private AgentBeliefs(Beliefs name)
@@ -100,6 +104,6 @@ public sealed class BeliefFactory
     private bool InRangeOf(Vector3 target, float range)
     {
         float sqrDistance = (target - _agent.transform.position).sqrMagnitude;
-        return sqrDistance < range;
+        return sqrDistance < range * range;
     }
 }

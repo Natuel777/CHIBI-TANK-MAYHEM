@@ -8,6 +8,7 @@ public class PathRequestManager : MonoBehaviour
 {
     private static PathRequestManager _instance;
     private AStarPathfinder _pathfinder;
+    private Grid _grid;
     private Queue<PathResult> _results = new Queue<PathResult>();
 
     private void Awake()
@@ -15,6 +16,7 @@ public class PathRequestManager : MonoBehaviour
         _instance = this;
         ServiceLocator.Instance.Register<PathRequestManager>(this);
         _pathfinder = GetComponent<AStarPathfinder>();
+        _grid = GetComponent<Grid>();
     }
 
     private void Update() 
@@ -41,6 +43,23 @@ public class PathRequestManager : MonoBehaviour
             _instance._pathfinder.FindPath(request, _instance.FinishProcessingPath);
         };
         threadStart.Invoke();
+    }
+
+    public bool TryGetRandomWalkablePoint(Vector3 center, float radius, out Vector3 point)
+    {
+        for(int i = 0; i < 5; i++)
+        {
+            Vector2 offset = UnityEngine.Random.insideUnitCircle * radius;
+            Node node = _grid.NodeFromWorldPoint(center + new Vector3(offset.x, 0f, offset.y));
+
+            if(!node.isWalkable) continue;
+
+            point = node.worldPosition;
+            return true;
+        }
+
+        point = center;
+        return false;
     }
 
     public void FinishProcessingPath(PathResult result)

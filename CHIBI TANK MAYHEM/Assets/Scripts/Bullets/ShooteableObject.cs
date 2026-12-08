@@ -4,7 +4,8 @@ public enum BulletType
 {
     CommonCannonBullet,
     CommonTurretBullet,
-    CommonChibiSoldierBullet
+    CommonChibiSoldierBullet,
+    Mine
 }
 
 public abstract class ShooteableObject : MonoBehaviour, IServiceConsumer

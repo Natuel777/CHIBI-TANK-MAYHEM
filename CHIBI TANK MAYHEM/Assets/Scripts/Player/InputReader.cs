@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 public class InputReader : MonoBehaviour
 {
     public event Action<Vector2> Move;
-    public event Action ShootCannon;
+    public event Action ShootCannon, DeployMine;
     public event Action<bool> ShootGun;
     public event Action<Vector2> Aim;
 
@@ -23,6 +23,12 @@ public class InputReader : MonoBehaviour
     {
         if(ctx.performed)
             ShootCannon?.Invoke();
+    }
+
+    public void OnDeployMine(InputAction.CallbackContext ctx)
+    {
+        if(ctx.performed)
+            DeployMine?.Invoke();
     }
 
     public void OnShootGun(InputAction.CallbackContext ctx)

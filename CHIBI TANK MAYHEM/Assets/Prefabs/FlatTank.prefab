@@ -3034,6 +3034,22 @@ MonoBehaviour:
       m_Calls: []
     m_ActionId: 595621ac-9474-470c-b429-c521ffad650c
     m_ActionName: 'Player/Restart(Testing)[/Keyboard/r]'
+  - m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1504843927972850186}
+        m_TargetAssemblyTypeName: InputReader, Assembly-CSharp
+        m_MethodName: OnDeployMine
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+    m_ActionId: 00504a3f-4537-4866-98f7-06ffbc2c22db
+    m_ActionName: 'Player/DeployMine[/Keyboard/g]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: Gamepad
   m_DefaultActionMap: Player
