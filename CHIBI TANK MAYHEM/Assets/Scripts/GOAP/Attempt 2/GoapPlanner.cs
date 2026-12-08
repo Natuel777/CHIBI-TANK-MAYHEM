@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 
 public class ActionPlan
 {
@@ -35,9 +36,9 @@ public class GoapPlanner : IGoapPlanner
             GoapNode goalNode = new GoapNode(null, null, goal.DesiredEffects, 0f);
 
             // Si podemos encontrar un Plan, return it
-            if(FindPath(goalnode, agent.actions))
+            if(FindPath(goalNode, agent.actions))
             {
-                if(goalnode.IsNodeDead)
+                if(goalNode.isNodeDead)
                 {
                     // Si el nodo está muerto, significa que no hay acciones que puedan cumplir con las creencias requeridas.
                     continue;
@@ -45,14 +46,14 @@ public class GoapPlanner : IGoapPlanner
 
                 Stack<AgentAction> actionStack = new Stack<AgentAction>();
 
-                while(goalnode.Children.Count > 0)
+                while(goalNode.Children.Count > 0)
                 {
-                    GoapNode cheapestChild = goalnode.Children.OrderBy(c => c.Cost).First();
-                    goanode = cheapestChild;
+                    GoapNode cheapestChild = goalNode.Children.OrderBy(c => c.Cost).First();
+                    goalNode = cheapestChild;
                     actionStack.Push(cheapestChild.ActionThatIRepresent);
                 }
 
-                return new ActionPlan(goal, actionStack, goalnode.Cost);
+                return new ActionPlan(goal, actionStack, goalNode.Cost);
             }
         }
 
@@ -65,48 +66,37 @@ public class GoapPlanner : IGoapPlanner
     //Método recursivo para construir el árbol de planificación de acciones..
     private bool FindPath(GoapNode parent, HashSet<AgentAction> actions)
     {
-        foreach(AgentAction action in actions)
+        HashSet<AgentBeliefs> requiredBeliefs = new HashSet<AgentBeliefs>(parent.RequiredBeliefs);
+        // Removemos toda acción cuya condición ya se cumpla, ya que no necesitamos cumplirla de nuevo.
+        requiredBeliefs.RemoveWhere(b => b.Evaluate());
+
+        if(requiredBeliefs.Count == 0)
         {
-            HashSet<AgentBeliefs> requiredBeliefs = new HashSet<AgentBeliefs>(action.RequiredBeliefs);
-            // Removemos toda acción cuya condición ya se cumpla, ya que no necesitamos cumplirla de nuevo.
-            requiredBeliefs.RemoveWhere(b => b.Evaluate());
-
-            if(requiredBeliefs.Count == 0)
-            {
-                // Si no hay creencias requeridas, significa que hemos encontrado un plan.
-                return true;
-            }
-
-            if(action.Effects.Any(e => requiredBeliefs.Contains(e)))
-            {
-                HashSet<AgentBeliefs> newRequiredBeliefs = new HashSet<AgentBeliefs>(requiredBeliefs);
-                // Removemos las creencias que ya se cumplen con los efectos de la acción que vamos a ejecutar.
-                newRequiredBeliefs.ExceptWith(action.Effects);
-                // Agregamos las precondiciones de la acción a las creencias requeridas para las siguientes recursiones.
-                newRequiredBeliefs.UnionWith(action.Preconditions);
-
-                // Si se va a usar una acción más de una vez, la colección de acciones sigue igual.
-                // Si no, se remueve la acción de la colección para que no se use más de una vez.
-                //HashSet<AgentAction> remainingActions = new HashSet<AgentAction>(actions);
-                //remainingActions.Remove(action);
-
-                GoapNode newNode = new GoapNode(parent, action, newRequiredBeliefs, parent.Cost + action.Cost);
-
-                // Aplicamos la recursión para investigar nuevos nodos y armar un plan.
-                if(FindPath(newNode, actions))
-                {
-                    parent.Children.Add(newNode);
-                    newRequiredBeliefs.ExceptWith(newNode.ActionThatIRepresent.Preconditions);
-                }
-
-                if(newRequiredBeliefs.Count == 0)
-                {
-                    return true;
-                }
-            }
+            // Si no hay creencias requeridas, significa que hemos encontrado un plan.
+            return true;
         }
 
-        return false;
+        foreach(AgentAction action in actions)
+        {
+            if(!action.Effects.Any(e => requiredBeliefs.Contains(e))) continue;
+
+            HashSet<AgentBeliefs> newRequiredBeliefs = new HashSet<AgentBeliefs>(requiredBeliefs);
+            // Removemos las creencias que ya se cumplen con los efectos de la acción que vamos a ejecutar.
+            newRequiredBeliefs.ExceptWith(action.Effects);
+            // Agregamos las precondiciones de la acción a las creencias requeridas para las siguientes recursiones.
+            newRequiredBeliefs.UnionWith(action.Preconditions);
+
+            HashSet<AgentAction> remainingActions = new HashSet<AgentAction>(actions);
+            remainingActions.Remove(action);
+
+            GoapNode newNode = new GoapNode(parent, action, newRequiredBeliefs, parent.Cost + action.Cost);
+
+            // Aplicamos la recursión para investigar nuevos nodos y armar un plan.
+            if(FindPath(newNode, remainingActions))
+                parent.Children.Add(newNode);
+        }
+
+        return parent.Children.Count > 0;
     }
 }
 
@@ -114,13 +104,13 @@ public class GoapPlanner : IGoapPlanner
 public class GoapNode
 {
     public GoapNode Parent {get;}
-    public GoapAction ActionThatIRepresent {get;}
+    public AgentAction ActionThatIRepresent {get;}
     public HashSet<AgentBeliefs> RequiredBeliefs {get;}
     public List<GoapNode> Children {get;}
     public float Cost {get;}
     public bool isNodeDead => Children.Count == 0 && ActionThatIRepresent == null;
 
-    public GoapNode(GoapNode parent, GoapAction actionThatIRepresent, HashSet<AgentBeliefs> requiredBeliefs, float cost)
+    public GoapNode(GoapNode parent, AgentAction actionThatIRepresent, HashSet<AgentBeliefs> requiredBeliefs, float cost)
     {
         Parent = parent;
         ActionThatIRepresent = actionThatIRepresent;

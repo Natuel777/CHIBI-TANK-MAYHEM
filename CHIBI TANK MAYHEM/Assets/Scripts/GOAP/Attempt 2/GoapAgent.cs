@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 
 public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
 {
@@ -23,7 +24,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
     protected AgentAction currentAction;
 
     protected Dictionary<Beliefs, AgentBeliefs> beliefs;
-    protected HashSet<AgentAction> actions;
+    public HashSet<AgentAction> actions;
     protected HashSet<AgentGoal> goals;
     #endregion
 
@@ -82,11 +83,45 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
             {
                 currentGoal = plan.Goal;
                 currentAction = plan.Actions.Pop();
-                currentAction.ArtificialStart();
 
+                if(currentAction.Preconditions.All(b => b.Evaluate()))
+                {
+                    currentAction.ArtificialStart();
+
+                    #if UNITY_EDITOR
+                    Debug.Log($"Goal: {currentGoal.name}, with {plan.Actions.Count} actions in Plan. Current Action: {currentAction.Name}");
+                    #endif
+                }
+                else
+                {
+                    currentAction = null;
+                    currentGoal = null;
+                    plan = null;
+                }
+            }
+        }
+
+        if(plan != null && currentAction != null)
+        {
+            currentAction.ArtificialUpdate(Time.deltaTime);
+
+            if(currentAction.Complete)
+            {
                 #if UNITY_EDITOR
-                Debug.Log($"Goal: {currentGoal.Name}, with {plan.Actions.Count} actions in Plan. Current Action: {currentAction.Name}");
+                Debug.Log($"{currentAction.Name} completed.");
                 #endif
+                currentAction.Stop();
+                currentAction = null;
+
+                if(plan.Actions.Count == 0)
+                {
+                    #if UNITY_EDITOR
+                    Debug.Log("Plan Completed.");
+                    #endif
+
+                    lastGoal = currentGoal;
+                    currentGoal = null;
+                }
             }
         }
 
@@ -114,14 +149,6 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
 
         if(potentialPlan != null)
             plan = potentialPlan;
-        
-        else 
-        {
-            #if UNITY_EDITOR
-            Debug.LogWarning("No plan found for any goal.");
-            #endif
-            plan = null;
-        }
     }
 
     protected virtual void UpdateStats()
@@ -145,6 +172,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
         currentAction?.Stop();
         currentGoal = null;
         currentAction = null;
+        plan = null;
     }
 
     protected void SetUpTimers() => timer = statsTimerCount;
