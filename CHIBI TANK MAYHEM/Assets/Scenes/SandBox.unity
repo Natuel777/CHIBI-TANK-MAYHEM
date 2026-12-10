@@ -152,12 +152,14 @@ MonoBehaviour:
   chaseSensor: {fileID: 1720362324}
   attackSensor: {fileID: 0}
   statsTimerCount: 2
+  zoneDistanceThreshold: 15
+  zoneDesignated: {fileID: 975223494}
   speed: 5
   turnDistance: 5
   _turnSpeed: 5
   _stoppingDistance: 2
   target: {fileID: 0}
-  _restingPosition: {fileID: 0}
+  _restingPosition: {fileID: 1193817494}
   health: 100
 --- !u!54 &49047090
 Rigidbody:

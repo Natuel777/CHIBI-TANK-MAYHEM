@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 
 public interface IActionStrategy
 {
@@ -50,6 +51,7 @@ public class IdleStrategy : IActionStrategy
     }
 }
 
+#region Movement Strategies
 public class WanderStrategy : IActionStrategy
 {
     private readonly GoapAgent _agent;
@@ -68,3 +70,24 @@ public class WanderStrategy : IActionStrategy
 
     public void ActionStop() => _agent.ResetPath();
 }
+
+public class MoveStrategy : IActionStrategy
+{
+    private readonly GoapAgent _agent;
+    private readonly Func<Vector3> _destination;
+
+    public bool CanPerform => !Complete;
+    public bool Complete => !_agent.HasPath && !_agent.PathPending;
+
+    public MoveStrategy(GoapAgent agent, Func<Vector3> destination)
+    {
+        _agent = agent;
+        _destination = destination;
+    }
+
+    //Llamamos al A* y le asignamos un destino
+    public void ActionStart() => _agent.SetDestination(_destination());
+
+    public void ActionStop() => _agent.ResetPath();
+}
+#endregion

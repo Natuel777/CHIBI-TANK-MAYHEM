@@ -3,7 +3,8 @@ using System.Collections.Generic;
 public enum ActionName 
 { 
     Relax,
-    Wander
+    Wander,
+    MoveToRestingPosition
 }
 
 public class AgentAction

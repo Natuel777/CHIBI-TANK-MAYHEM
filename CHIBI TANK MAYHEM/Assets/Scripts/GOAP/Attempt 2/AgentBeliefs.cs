@@ -6,7 +6,19 @@ public enum Beliefs
 {
     None,
     AgentIdle,
-    AgentMoving
+    AgentMoving,
+    AgentIsHealthy,
+    AgentLowHealth,
+    AgentAttackingPlayer,
+
+    #region Location Beliefs
+    AgentIsOnZoneDesignated,
+    AgentAtRestingPosition,
+    #endregion
+
+    #region Sensor Beliefs
+    PlayerInChaseRange
+    #endregion
 }
 
 public class AgentBeliefs

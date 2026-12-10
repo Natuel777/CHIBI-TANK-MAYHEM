@@ -4,7 +4,8 @@ public enum GoalName
 { 
     ChillOut, 
     Wander, 
-    SeekAndDestroy 
+    DestroyPlayer,
+    KeepAgentHealthy
 }
 
 public class AgentGoal

@@ -11,6 +11,8 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
 
     [Header("Stats")]
     [SerializeField] protected float statsTimerCount = 2f;
+    [SerializeField] protected float zoneDistanceThreshold = 15f;
+    [SerializeField] protected Transform zoneDesignated;
 
     protected Rigidbody rb;
     protected float timer;
@@ -24,6 +26,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
     protected AgentAction currentAction;
 
     protected Dictionary<Beliefs, AgentBeliefs> beliefs;
+    protected BeliefFactory factory;
     public HashSet<AgentAction> actions;
     protected HashSet<AgentGoal> goals;
     #endregion
@@ -66,6 +69,60 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
     {
         chaseSensor.OnTargetChanged -= HandleTargetChanged;
         ResetPath();
+    }
+
+    protected void SetUpTimers() => timer = statsTimerCount;
+
+    protected virtual void SetUpBeliefs()
+    {
+        beliefs = new Dictionary<Beliefs, AgentBeliefs>();
+        factory = new BeliefFactory(this, beliefs);
+        factory.AddBelief(Beliefs.None, () => false);
+        factory.AddBelief(Beliefs.AgentIdle, () => !HasPath);
+        factory.AddBelief(Beliefs.AgentMoving, () => HasPath);
+        factory.AddLocationBelief(Beliefs.AgentIsOnZoneDesignated, zoneDistanceThreshold, zoneDesignated.position);
+        factory.AddLocationBelief(Beliefs.AgentAtRestingPosition, 2f, zoneDesignated.position);
+        factory.AddSensorBeliefs(Beliefs.PlayerInChaseRange, chaseSensor);
+    }
+
+    protected void SetUpActions()
+    {
+        actions = new HashSet<AgentAction>();
+        actions.Add(new AgentAction.Builder(ActionName.Relax)
+                                    // Quizás dsp poner un SO con los tiempos de cada strategy
+                                    .WithStrategy(new IdleStrategy(5))
+                                    .AddEffect(beliefs[Beliefs.None])
+                                    .Build());
+        actions.Add(new AgentAction.Builder(ActionName.Wander)
+                                    .WithStrategy(new WanderStrategy(this, 10f))
+                                    .AddEffect(beliefs[Beliefs.AgentMoving])
+                                    .Build());
+        actions.Add(new AgentAction.Builder(ActionName.MoveToRestingPosition)
+                                    .WithStrategy(new MoveStrategy(this, () => zoneDesignated.position))
+                                    .AddEffect(beliefs[Beliefs.AgentAtRestingPosition])
+                                    .Build());
+
+    }
+
+    protected void SetUpGoals()
+    {
+        goals = new HashSet<AgentGoal>();
+        goals.Add(new AgentGoal.Builder(GoalName.ChillOut)
+                                .WithPrority(1f)
+                                .WithDesiredEffects(beliefs[Beliefs.None])
+                                .Build());
+        goals.Add(new AgentGoal.Builder(GoalName.Wander)
+                                .WithPrority(1f)
+                                .WithDesiredEffects(beliefs[Beliefs.AgentMoving])
+                                .Build());
+        goals.Add(new AgentGoal.Builder(GoalName.KeepAgentHealthy)
+                                .WithPrority(2f)
+                                .WithDesiredEffects(beliefs[Beliefs.AgentAtRestingPosition])
+                                .Build());
+        goals.Add(new AgentGoal.Builder(GoalName.DestroyPlayer)
+                                .WithPrority(3f)
+                                .WithDesiredEffects(beliefs[Beliefs.PlayerInChaseRange])
+                                .Build());
     }
     #endregion
 
@@ -175,43 +232,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
         plan = null;
     }
 
-    protected void SetUpTimers() => timer = statsTimerCount;
-
-    protected void SetUpBeliefs()
-    {
-        beliefs = new Dictionary<Beliefs, AgentBeliefs>();
-        BeliefFactory factory = new BeliefFactory(this, beliefs);
-        factory.AddBelief(Beliefs.None, () => false);
-        factory.AddBelief(Beliefs.AgentIdle, () => !HasPath);
-        factory.AddBelief(Beliefs.AgentMoving, () => HasPath);
-    }
-
-    protected void SetUpActions()
-    {
-        actions = new HashSet<AgentAction>();
-        actions.Add(new AgentAction.Builder(ActionName.Relax)
-                                    // Quizás dsp poner un SO con los tiempos de cada strategy
-                                    .WithStrategy(new IdleStrategy(5))
-                                    .AddEffect(beliefs[Beliefs.None])
-                                    .Build());
-        actions.Add(new AgentAction.Builder(ActionName.Wander)
-                                    .WithStrategy(new WanderStrategy(this, 10f))
-                                    .AddEffect(beliefs[Beliefs.AgentMoving])
-                                    .Build());
-    }
-
-    protected void SetUpGoals()
-    {
-        goals = new HashSet<AgentGoal>();
-        goals.Add(new AgentGoal.Builder(GoalName.ChillOut)
-                                .WithPrority(1f)
-                                .WithDesiredEffects(beliefs[Beliefs.None])
-                                .Build());
-        goals.Add(new AgentGoal.Builder(GoalName.Wander)
-                                .WithPrority(2f)
-                                .WithDesiredEffects(beliefs[Beliefs.AgentMoving])
-                                .Build());
-    }
+    
 
     #region A*
     public void SetDestination(Vector3 destination)
