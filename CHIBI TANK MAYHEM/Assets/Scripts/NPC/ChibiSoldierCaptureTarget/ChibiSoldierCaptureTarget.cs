@@ -52,6 +52,8 @@ public class ChibiSoldierCaptureTarget : MonoBehaviour
 
     public IState GetCurrentState() => _stateMachine.currentState;
 
+    public void SetCaptureProgress(float normalizedProgress) => view.SetCaptureProgress(normalizedProgress);
+
     private void OnTriggerEnter(Collider other) 
     {
         if(other.TryGetComponent(out Player player))

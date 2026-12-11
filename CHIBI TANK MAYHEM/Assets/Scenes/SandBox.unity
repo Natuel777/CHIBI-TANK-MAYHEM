@@ -8445,50 +8445,6 @@ PrefabInstance:
       propertyPath: _testingMobile
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 3172941148281635090, guid: 4962fb5696be0ff4c83a388d5fc0095d, type: 3}
-      propertyPath: levelManager._chibiSoldierTargets.Array.size
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 3172941148281635090, guid: 4962fb5696be0ff4c83a388d5fc0095d, type: 3}
-      propertyPath: _levelManager._chibiSoldierTargets.Array.size
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 3172941148281635090, guid: 4962fb5696be0ff4c83a388d5fc0095d, type: 3}
-      propertyPath: 'levelManager._chibiSoldierTargets.Array.data[0]'
-      value: 
-      objectReference: {fileID: 4919793999095613684}
-    - target: {fileID: 3172941148281635090, guid: 4962fb5696be0ff4c83a388d5fc0095d, type: 3}
-      propertyPath: 'levelManager._chibiSoldierTargets.Array.data[1]'
-      value: 
-      objectReference: {fileID: 726570882}
-    - target: {fileID: 3172941148281635090, guid: 4962fb5696be0ff4c83a388d5fc0095d, type: 3}
-      propertyPath: 'levelManager._chibiSoldierTargets.Array.data[2]'
-      value: 
-      objectReference: {fileID: 2124285638}
-    - target: {fileID: 3172941148281635090, guid: 4962fb5696be0ff4c83a388d5fc0095d, type: 3}
-      propertyPath: 'levelManager._chibiSoldierTargets.Array.data[3]'
-      value: 
-      objectReference: {fileID: 4919793999095613684}
-    - target: {fileID: 3172941148281635090, guid: 4962fb5696be0ff4c83a388d5fc0095d, type: 3}
-      propertyPath: 'levelManager._chibiSoldierTargets.Array.data[4]'
-      value: 
-      objectReference: {fileID: 726570882}
-    - target: {fileID: 3172941148281635090, guid: 4962fb5696be0ff4c83a388d5fc0095d, type: 3}
-      propertyPath: 'levelManager._chibiSoldierTargets.Array.data[5]'
-      value: 
-      objectReference: {fileID: 2124285638}
-    - target: {fileID: 3172941148281635090, guid: 4962fb5696be0ff4c83a388d5fc0095d, type: 3}
-      propertyPath: '_levelManager._chibiSoldierTargets.Array.data[0]'
-      value: 
-      objectReference: {fileID: 4919793999095613684}
-    - target: {fileID: 3172941148281635090, guid: 4962fb5696be0ff4c83a388d5fc0095d, type: 3}
-      propertyPath: '_levelManager._chibiSoldierTargets.Array.data[1]'
-      value: 
-      objectReference: {fileID: 726570882}
-    - target: {fileID: 3172941148281635090, guid: 4962fb5696be0ff4c83a388d5fc0095d, type: 3}
-      propertyPath: '_levelManager._chibiSoldierTargets.Array.data[2]'
-      value: 
-      objectReference: {fileID: 2124285638}
     - target: {fileID: 5467511514213637842, guid: 4962fb5696be0ff4c83a388d5fc0095d, type: 3}
       propertyPath: m_LocalPosition.x
       value: -4.19513
@@ -8538,6 +8494,57 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4962fb5696be0ff4c83a388d5fc0095d, type: 3}
+--- !u!1 &1923746501
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1923746502}
+  - component: {fileID: 1923746503}
+  m_Layer: 0
+  m_Name: SandboxLevelManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1923746502
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1923746501}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1923746503
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1923746501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 169cb2a0ae6d448b152b034f10e9021f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SandboxLevelManager
+  _capture:
+    _targets:
+    - {fileID: 4919793999095613684}
+    - {fileID: 726570882}
+    - {fileID: 2124285638}
+    _captureDistance: 4
+    _captureThreshold: 100
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -8548,6 +8555,7 @@ SceneRoots:
   - {fileID: 182807379}
   - {fileID: 640719158}
   - {fileID: 9203983013994711446}
+  - {fileID: 1923746502}
   - {fileID: 1956099127627010354}
   - {fileID: 2054502958}
   - {fileID: 5975306939106656871}

@@ -6,7 +6,7 @@ public class RunningBehaviour : IBehaviours, IServiceConsumer
     private Transform _transform;
     private ChibiSoldierCaptureTarget _closestTarget;
     private FlockingSteering _flocking;
-    private IGameManager _gameManager;
+    private ICaptureTargetFinder _finder;
     public bool hasReachedTarget = false;
     public ChibiSoldierCaptureTarget ClosestTarget => _closestTarget;
 
@@ -21,6 +21,12 @@ public class RunningBehaviour : IBehaviours, IServiceConsumer
     public void ArtificialUpdate()
     {
         if(!_active) return;
+
+        if(_targetFound && !_finder.IsCapturable(_closestTarget))
+        {
+            _targetFound = false;
+            _closestTarget = null;
+        }
 
         if(!_targetFound) FindClosestTarget();
 
@@ -38,35 +44,17 @@ public class RunningBehaviour : IBehaviours, IServiceConsumer
     {
         if(!TryResolveService()) return;
 
-        var targetDic = _gameManager.LevelManager.ChibiSoldierTargets;
-        float closestDistance = Mathf.Infinity;
-        ChibiSoldierCaptureTarget closestTarget = null;
+        if(!_finder.TryGetClosestCapturable(_transform.position, out ChibiSoldierCaptureTarget target)) return;
 
-        foreach(var target in targetDic)
-        {
-            if(target.Value) continue;
-
-            float sqrDistance = VectorMinusVector(target.Key.transform.position, _transform.position).sqrMagnitude;
-
-            if(sqrDistance < closestDistance)
-            {
-                closestDistance = sqrDistance;
-                closestTarget = target.Key;
-            }
-        }
-
-        if(closestTarget != null)
-        {
-            _closestTarget = closestTarget;
-            _targetFound = true;
-        }
+        _closestTarget = target;
+        _targetFound = true;
     }
 
     private void CheckDistanceToTarget()
     {
         float distance = VectorMinusVector(_closestTarget.transform.position, _transform.position).magnitude;
 
-        if(distance <= _gameManager.LevelManager.TargetCaptureDistance)
+        if(distance <= _finder.CaptureDistance)
             hasReachedTarget = true;
     }
 
@@ -81,18 +69,13 @@ public class RunningBehaviour : IBehaviours, IServiceConsumer
     }
 
     //Lazy en vez de resolverse una sola vez en el constructor: si el Awake() de este NPC corre
-    //antes que el de GameManager, ServiceLocator todavía no tiene nada registrado. Reintentando acá
+    //antes que el del LevelManager, ServiceLocator todavía no tiene nada registrado. Reintentando acá
     //(que se llama todos los frames hasta encontrar target) el service termina apareciendo apenas
-    //GameManager haga su Awake, sin depender de en qué orden Unity llame a los Awake de cada objeto.
+    //el LevelManager haga su Awake, sin depender de en qué orden Unity llame a los Awake de cada objeto.
     public bool TryResolveService()
     {
-        if(_gameManager != null) return true;
+        if(_finder != null) return true;
 
-        if(!ServiceLocator.Instance.TryGet(out IGameManager gmInterface)) return false;
-        
-        if(gmInterface is not GameManager gameManager) return false;
-
-        _gameManager = gameManager;
-        return true;
+        return ServiceLocator.Instance.TryGet(out _finder);
     }
 }

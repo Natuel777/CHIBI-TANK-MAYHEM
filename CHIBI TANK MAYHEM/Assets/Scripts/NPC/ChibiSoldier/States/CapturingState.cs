@@ -4,7 +4,7 @@ public class CapturingState : IState, IServiceConsumer
 {
     private ChibiSoldier _parent;
     private ChibiSoldierCaptureTarget _target;
-    private IGameManager _gameManager;
+    private ICaptureParticipation _participation;
 
     public CapturingState(ChibiSoldier soldier)
     {
@@ -17,7 +17,12 @@ public class CapturingState : IState, IServiceConsumer
     {
         if(!TryResolveService()) return;
 
-        _gameManager.LevelManager.AddChibiSoldierToCapturedList(_target, _parent);
+        if(!_participation.TryJoin(_target, _parent))
+        {
+            _parent.SetState(_parent.runningState);
+            return;
+        }
+
         _parent.shootAtPlayerBehaviour.Active(true);
     }
 
@@ -29,9 +34,9 @@ public class CapturingState : IState, IServiceConsumer
 
 	public void Exit()
     {
-        if(_gameManager == null) return;
+        if(_participation == null) return;
 
-        _gameManager.LevelManager.RemoveChibiSoldierFromCapturedList(_target, _parent);
+        _participation.Leave(_target, _parent);
     }
 
 	public void HandleEvent(NPCEvents evt, object data)
@@ -42,13 +47,8 @@ public class CapturingState : IState, IServiceConsumer
 
     public bool TryResolveService()
     {
-        if(_gameManager != null) return true;
+        if(_participation != null) return true;
 
-        if(!ServiceLocator.Instance.TryGet(out IGameManager gmInterface)) return false;
-        
-        if(gmInterface is not GameManager gameManager) return false;
-
-        _gameManager = gameManager;
-        return true;
+        return ServiceLocator.Instance.TryGet(out _participation);
     }
 }

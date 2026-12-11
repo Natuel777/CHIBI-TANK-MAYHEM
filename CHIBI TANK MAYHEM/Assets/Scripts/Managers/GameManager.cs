@@ -28,13 +28,11 @@ public class GameManager : MonoBehaviour, IGameManager
     #region Getters
     public PlatformType CurrentPlatform => _currentPlatform;
     public GameMode CurrentGameMode => _currentGameMode;
-    public LevelManager LevelManager => _levelManager;
     #endregion
 
     private PlatformType _currentPlatform;
     private GameMode _currentGameMode;
     [SerializeField] private bool _testingMobile;
-    [SerializeField] private LevelManager _levelManager;
 
     private void Awake()
     {
@@ -51,8 +49,6 @@ public class GameManager : MonoBehaviour, IGameManager
         #elif UNITY_STANDALONE || UNITY_EDITOR
             _currentPlatform = PlatformType.PC;
         #endif
-
-        _levelManager.Initialize();
     }
 
     private void Start()
@@ -66,11 +62,6 @@ public class GameManager : MonoBehaviour, IGameManager
 
         //Dsp se va a expandir con el main menu
         _currentGameMode = GameMode.SinglePlayer;
-    }
-
-    private void Update()
-    {
-        _levelManager.ArtificialUpdate();
     }
 
     #if UNITY_EDITOR
