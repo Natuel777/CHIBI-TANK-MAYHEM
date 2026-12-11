@@ -6,6 +6,8 @@ public class ParticularHealthModel : IDamageable
     private float _currentHealth, _maxHealth;
     private Action _DeathSequence = null;
 
+    public float CurrentHealth => _currentHealth;
+
     public ParticularHealthModel(float maxHealth, Action DeathSequence = null)
     {
         _maxHealth = maxHealth;

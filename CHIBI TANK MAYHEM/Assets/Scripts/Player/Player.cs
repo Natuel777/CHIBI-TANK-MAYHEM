@@ -20,6 +20,7 @@ public class Player : MonoBehaviour, IPlayer
     [SerializeField] private Animator _animator;
 
     private bool _movementCanceledOnCollisionForward = false, _movementCanceledOnCollisionBack = false;
+    private bool _playerIsDead = false;
 
     #region Model
     public PlayerMovement playerMovement;
@@ -39,6 +40,7 @@ public class Player : MonoBehaviour, IPlayer
     public Transform[] TankDamageablePoints => _tankDamageablePoints;
     public bool MovementCanceledOnCollisionForward => _movementCanceledOnCollisionForward;
     public bool MovementCanceledOnCollisionBack => _movementCanceledOnCollisionBack;
+    public bool PlayerIsDead => _playerIsDead;
     #endregion
   
     #region Initialization
@@ -132,6 +134,7 @@ public class Player : MonoBehaviour, IPlayer
         playerTurretShoot.ArtificialUpdate(playerAim.AimTargetPoint);
         tankMovementAnimation?.ArtificialUpdate();
         playerShoot.ArtificialUpdate();
+        healthModel.ArtificialUpdate();
     }
 
     private void FixedUpdate()
@@ -159,6 +162,8 @@ public class Player : MonoBehaviour, IPlayer
         _movementCanceledOnCollisionForward = forward;
         _movementCanceledOnCollisionBack = back;
     }
+
+    public void SetPlayerDead(bool isDead) { _playerIsDead = isDead; }
     #endregion
 
     #if UNITY_EDITOR

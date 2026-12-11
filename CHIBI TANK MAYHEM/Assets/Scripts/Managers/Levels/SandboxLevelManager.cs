@@ -4,6 +4,9 @@ public class SandboxLevelManager : LevelManager
 {
     [SerializeField] private CaptureObjective _capture;
 
+    [Header("** ELEMENTOS FINAL MOBILE **")]
+    [SerializeField] private LevelTimer _levelTimer;
+
     protected override void RegisterServices()
     {
         ServiceLocator.Instance.Register<ICaptureTargetFinder>(_capture);
@@ -16,7 +19,17 @@ public class SandboxLevelManager : LevelManager
         ServiceLocator.Instance.Unregister<ICaptureParticipation>(_capture);
     }
 
-    protected override void OnInitialize() => _capture.Initialize();
+    protected override void OnInitialize()
+    {
+        _capture.Initialize();
+        _levelTimer.Initialize();
+    } 
 
-    protected override void OnTick(float deltaTime) => _capture.Tick(deltaTime);
+    protected override void OnStart() => _levelTimer.Initialize();
+
+    protected override void OnTick(float deltaTime)
+    {
+        _capture.Tick(deltaTime);
+        _levelTimer.Tick(deltaTime);
+    } 
 }

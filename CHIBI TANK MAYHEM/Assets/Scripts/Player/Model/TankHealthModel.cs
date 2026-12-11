@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+using System.Collections.Generic;
 
 public class TankHealthModel
 {
@@ -11,11 +12,14 @@ public class TankHealthModel
     public ParticularHealthModel trailRGTHealth;
     #endregion
 
+    private List<ParticularHealthModel> _healthModels = new List<ParticularHealthModel>();
+    private bool _isDead = false;
+
     public TankHealthModel(float bodyMaxHealth, float headMaxHealth, float turretMaxHealth, float trailLFTMaxHealth, float trailRGTMaxHealth)
     {
         #region Health Model Initialization
-        bodyHealth = new ParticularHealthModel(bodyMaxHealth, PlayerEvents.PlayerTankDeath);
-        headHealth = new ParticularHealthModel(headMaxHealth, PlayerEvents.PlayerTankDeath);
+        bodyHealth = new ParticularHealthModel(bodyMaxHealth);
+        headHealth = new ParticularHealthModel(headMaxHealth);
         turretHealth = new ParticularHealthModel(turretMaxHealth, PlayerEvents.PlayerTankTurretDestroyed);
         trailLFTHealth = new ParticularHealthModel(trailLFTMaxHealth, PlayerEvents.PlayerTankTrailLFTDestroyed);
         trailRGTHealth = new ParticularHealthModel(trailRGTMaxHealth, PlayerEvents.PlayerTankTrailRGTDestroyed);
@@ -35,6 +39,25 @@ public class TankHealthModel
         PlayerEvents.PlayerTankTrailLFTHeals += trailLFTHealth.Heal;
         PlayerEvents.PlayerTankTrailRGTHeals += trailRGTHealth.Heal;
         #endregion
+
+        _healthModels.Add(bodyHealth);
+        _healthModels.Add(headHealth);
+        _healthModels.Add(turretHealth);
+        _healthModels.Add(trailLFTHealth);
+        _healthModels.Add(trailRGTHealth);
+    }
+
+    public void ArtificialUpdate()
+    {
+        if(_isDead) return;
+
+        foreach(ParticularHealthModel item in _healthModels)
+        {
+            if(item.CurrentHealth > 0) return;
+        }
+
+        _isDead = true;
+        PlayerEvents.PlayerTankDeath.Invoke();
     }
 
     public void BodyTakeDamage(float damage) => PlayerEvents.PlayerTankBodyTakesDamage.Invoke(damage);
@@ -57,5 +80,8 @@ public class TankHealthModel
 
     public void TrailRGTHeal(float amount) => PlayerEvents.PlayerTankTrailRGTHeals.Invoke(amount);
 
-    private void Death() {}
+    private void Death()
+    {
+        
+    }
 }
