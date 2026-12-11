@@ -6,6 +6,7 @@ using System;
 public class Sensor : MonoBehaviour
 {
     [SerializeField] private float _detectionRadius = 5f;
+    [SerializeField] private LayerMask _targetLayers;
 
     [Tooltip("Timer that revaluates what is within the bound of the Sensor's collider")]
     [SerializeField] private float _timerInterval = 1f;
@@ -45,17 +46,19 @@ public class Sensor : MonoBehaviour
 
     private void OnTriggerEnter(Collider other) 
     {
-        if(!other.CompareTag("Player")) return;
+        if(!IsTarget(other)) return;
 
         UpdateTargetPosition(other.gameObject);
     }
 
     private void OnTriggerExit(Collider other) 
     {
-        if(!other.CompareTag("Player")) return;
+        if(!IsTarget(other)) return;
 
         UpdateTargetPosition();
     }
+
+    private bool IsTarget(Collider other) => !other.isTrigger && (_targetLayers.value & (1 << other.gameObject.layer)) != 0;
 
     private void UpdateTargetPosition(GameObject target = null)
     {

@@ -150,7 +150,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyFlatTank
   chaseSensor: {fileID: 1720362324}
-  attackSensor: {fileID: 0}
+  attackSensor: {fileID: 1551117483}
   statsTimerCount: 2
   zoneDistanceThreshold: 15
   zoneDesignated: {fileID: 975223494}
@@ -158,7 +158,7 @@ MonoBehaviour:
   turnDistance: 5
   _turnSpeed: 5
   _stoppingDistance: 2
-  target: {fileID: 0}
+  target: {fileID: 2077802091}
   _restingPosition: {fileID: 1193817494}
   health: 100
 --- !u!54 &49047090
@@ -203,6 +203,7 @@ Transform:
   m_Children:
   - {fileID: 1012900957}
   - {fileID: 1720362326}
+  - {fileID: 1551117482}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &182807378
@@ -5371,6 +5372,77 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4978420062986315913, guid: b6128fde209a5774795fd1ca4e0fa3e0, type: 3}
   m_PrefabInstance: {fileID: 640719158}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1551117481
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1551117482}
+  - component: {fileID: 1551117484}
+  - component: {fileID: 1551117483}
+  m_Layer: 0
+  m_Name: AttackSensor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1551117482
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1551117481}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 49047091}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1551117483
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1551117481}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 207f2d25affffff48a265783cc19dfc7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sensor
+  _detectionRadius: 5
+  _targetLayers:
+    serializedVersion: 2
+    m_Bits: 64
+  _timerInterval: 1
+--- !u!135 &1551117484
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1551117481}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 8
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.5
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &1619555854 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3443224637225274614, guid: b6128fde209a5774795fd1ca4e0fa3e0, type: 3}
@@ -5471,7 +5543,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 207f2d25affffff48a265783cc19dfc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sensor
-  _detectionRadius: 5
+  _detectionRadius: 15.46
+  _targetLayers:
+    serializedVersion: 2
+    m_Bits: 64
   _timerInterval: 1
 --- !u!135 &1720362325
 SphereCollider:
@@ -5486,9 +5561,9 @@ SphereCollider:
     m_Bits: 0
   m_ExcludeLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 8
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3

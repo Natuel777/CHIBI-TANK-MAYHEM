@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public class EnemyFlatTank : GoapAgent
 {
@@ -17,5 +18,15 @@ public class EnemyFlatTank : GoapAgent
         base.SetUpBeliefs();
         factory.AddBelief(Beliefs.AgentIsHealthy, () => health >= 50);
         factory.AddBelief(Beliefs.AgentLowHealth, () => health < 30);
+    }
+
+    protected override void SetUpActions()
+    {
+        base.SetUpActions();
+        actions.Add(new AgentAction.Builder(ActionName.ChasePlayer)
+                            .WithStrategy(new MoveStrategy(this, () => beliefs[Beliefs.PlayerInChaseRange].Location))
+                            .WithPreconditions(new HashSet<AgentBeliefs> { beliefs[Beliefs.PlayerInChaseRange] })
+                            .AddEffect(beliefs[Beliefs.PlayerInAttackRange])
+                            .Build());
     }
 }

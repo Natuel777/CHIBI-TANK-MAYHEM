@@ -83,9 +83,10 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
         factory.AddLocationBelief(Beliefs.AgentIsOnZoneDesignated, zoneDistanceThreshold, zoneDesignated.position);
         factory.AddLocationBelief(Beliefs.AgentAtRestingPosition, 2f, zoneDesignated.position);
         factory.AddSensorBeliefs(Beliefs.PlayerInChaseRange, chaseSensor);
+        factory.AddSensorBeliefs(Beliefs.PlayerInAttackRange, attackSensor);
     }
 
-    protected void SetUpActions()
+    protected virtual void SetUpActions()
     {
         actions = new HashSet<AgentAction>();
         actions.Add(new AgentAction.Builder(ActionName.Relax)
@@ -121,7 +122,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
                                 .Build());
         goals.Add(new AgentGoal.Builder(GoalName.DestroyPlayer)
                                 .WithPrority(3f)
-                                .WithDesiredEffects(beliefs[Beliefs.PlayerInChaseRange])
+                                .WithDesiredEffects(beliefs[Beliefs.PlayerInAttackRange])
                                 .Build());
     }
     #endregion
@@ -202,7 +203,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
         if(currentGoal != null)
             goalsToCheck = new HashSet<AgentGoal>(goals.Where(g => g.priority > priority));
 
-        ActionPlan potentialPlan = _planner.Plan(this, goalsToCheck, currentGoal);
+        ActionPlan potentialPlan = _planner.Plan(this, goalsToCheck, lastGoal);
 
         if(potentialPlan != null)
             plan = potentialPlan;

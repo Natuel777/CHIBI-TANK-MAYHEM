@@ -17,7 +17,8 @@ public enum Beliefs
     #endregion
 
     #region Sensor Beliefs
-    PlayerInChaseRange
+    PlayerInChaseRange,
+    PlayerInAttackRange,
     #endregion
 }
 
