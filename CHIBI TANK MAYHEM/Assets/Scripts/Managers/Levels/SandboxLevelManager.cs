@@ -25,7 +25,11 @@ public class SandboxLevelManager : LevelManager
         _levelTimer.Initialize();
     } 
 
-    protected override void OnStart() => _levelTimer.Initialize();
+    protected override void OnStart()
+    {
+        _capture.Configure(GameConfig.CaptureDistance, GameConfig.CaptureThreshold);
+        _levelTimer.ArtificialStart();
+    } 
 
     protected override void OnTick(float deltaTime)
     {

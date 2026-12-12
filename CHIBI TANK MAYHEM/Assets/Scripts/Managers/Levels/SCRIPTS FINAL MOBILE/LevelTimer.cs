@@ -9,7 +9,7 @@ public class LevelTimer : IServiceConsumer
     [SerializeField] private TMP_Text _victoryText, _timerText;
     [SerializeField] private Image _winScreen;
     [SerializeField] private CanvasGroup _winScreenGroup;
-    [SerializeField] private float _levelDuration = 180f;
+    //[SerializeField] private float _levelDuration = 180f;
     [SerializeField] private Color _victoryColor, _defeatColor;
 
     private float _timer;
@@ -19,13 +19,13 @@ public class LevelTimer : IServiceConsumer
 
     public void Initialize()
     {
-        _timer = _levelDuration;
         SetScreenVisible(false);
         PlayerEvents.PlayerTankDeath += OnDefeat;
     }
 
     public void ArtificialStart()
     {
+        _timer = GameConfig.LevelDuration;
         TryResolveService();
     }
 

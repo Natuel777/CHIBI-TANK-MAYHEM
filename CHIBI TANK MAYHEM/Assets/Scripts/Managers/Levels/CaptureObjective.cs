@@ -33,6 +33,12 @@ public class CaptureObjective : ICaptureTargetFinder, ICaptureParticipation
         }
     }
 
+    public void Configure(float captureDistance, float captureThreshold)
+    {
+        _captureDistance = captureDistance;
+        _captureThreshold = Mathf.Max(1f, captureThreshold);
+    }
+
     public void Tick(float deltaTime)
     {
         foreach(KeyValuePair<ChibiSoldierCaptureTarget, CaptureState> pair in _states)
