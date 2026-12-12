@@ -2,7 +2,7 @@ using UnityEngine;
 using System;
 using System.Collections.Generic;
 
-public class TankHealthModel
+public class TankHealthModel : IServiceConsumer
 {
     #region Health Models
     public ParticularHealthModel bodyHealth;
@@ -14,6 +14,7 @@ public class TankHealthModel
 
     private List<ParticularHealthModel> _healthModels = new List<ParticularHealthModel>();
     private bool _isDead = false;
+    private IGameManager _gameManager;
 
     public TankHealthModel(float bodyMaxHealth, float headMaxHealth, float turretMaxHealth, float trailLFTMaxHealth, float trailRGTMaxHealth)
     {
@@ -82,6 +83,15 @@ public class TankHealthModel
 
     private void Death()
     {
-        
+        if(!TryResolveService()) return;
+
+        _gameManager.SetTimeScale(false);
+    }
+
+    public bool TryResolveService()
+    {
+        if(_gameManager != null) return true;
+
+        return ServiceLocator.Instance.TryGet(out _gameManager);
     }
 }

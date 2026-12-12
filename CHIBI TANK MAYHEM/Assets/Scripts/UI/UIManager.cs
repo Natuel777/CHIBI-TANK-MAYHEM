@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public class UIManager : MonoBehaviour
+public class UIManager : MonoBehaviour, IServiceConsumer
 {
     #region Model
     public CrosshairUI crosshairUI;
@@ -9,6 +9,9 @@ public class UIManager : MonoBehaviour
     #endregion
 
     private Camera _camera;
+    private InputReader _inputReader;
+
+    [Header("Settings")]
     [SerializeField] private RectTransform _crosshair;
     [SerializeField] private RectTransform _turretCrosshair;
     [SerializeField] private PlayerSettingsSO _playerSettings;
@@ -16,6 +19,7 @@ public class UIManager : MonoBehaviour
 
     [Header("UI Components")]
     [SerializeField] private Image _turretCrosshairImage;
+    [SerializeField] private Image _pausePanel;
 
     private void Awake()
     {
@@ -28,8 +32,25 @@ public class UIManager : MonoBehaviour
         else _turretCrosshairImage.enabled = false;
     }
 
+    private void OnEnable() 
+    {
+        #region Event Subscription
+        if(_inputReader != null) _inputReader.OnGamePaused += ShowPausePanel;
+        #endregion     
+    }
+
+    private void OnDisable() 
+    {
+        #region Event Desubscription
+        if(_inputReader != null) _inputReader.OnGamePaused -= ShowPausePanel;
+        #endregion 
+    }
+
     private void Start()
     {
+        if(TryResolveService())
+            _inputReader.OnGamePaused += ShowPausePanel;
+
         var player = FindAnyObjectByType<Player>();
         crosshairUI.Initialize(player, player.playerAim);
 
@@ -43,6 +64,17 @@ public class UIManager : MonoBehaviour
     private void Update()
     {
         healthBar.ArtificialUpdate();
+    }
+
+    private void ShowPausePanel()
+    {
+        if(!_pausePanel.gameObject.activeSelf)
+            _pausePanel.gameObject.SetActive(true);
+    }
+
+    public bool TryResolveService()
+    {
+        return ServiceLocator.Instance.TryGet(out _inputReader);
     }
 
     private void LateUpdate()

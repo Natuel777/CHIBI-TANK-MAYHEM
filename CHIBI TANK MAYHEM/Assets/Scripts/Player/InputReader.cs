@@ -8,6 +8,17 @@ public class InputReader : MonoBehaviour
     public event Action ShootCannon, DeployMine;
     public event Action<bool> ShootGun;
     public event Action<Vector2> Aim;
+    public event Action OnGamePaused;
+
+    private void Awake()
+    {
+        ServiceLocator.Instance.Register<InputReader>(this);
+    }
+
+    private void OnDestroy()
+    {
+        ServiceLocator.Instance.Unregister<InputReader>(this);
+    }
 
     public void OnMove(InputAction.CallbackContext ctx)
     {
@@ -29,6 +40,12 @@ public class InputReader : MonoBehaviour
     {
         if(ctx.performed)
             DeployMine?.Invoke();
+    }
+
+    public void OnPause(InputAction.CallbackContext ctx)
+    {
+        if(ctx.performed)
+            OnGamePaused?.Invoke();
     }
 
     public void OnShootGun(InputAction.CallbackContext ctx)

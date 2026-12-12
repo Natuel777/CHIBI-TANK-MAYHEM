@@ -22,7 +22,7 @@ public enum MatchMode
 }
 
 [DefaultExecutionOrder(-500)]
-public class GameManager : MonoBehaviour, IGameManager
+public class GameManager : MonoBehaviour, IGameManager, IServiceConsumer
 {
     public static GameManager Instance { get; private set; }
 
@@ -35,6 +35,7 @@ public class GameManager : MonoBehaviour, IGameManager
     private PlatformType _currentPlatform;
     private GameMode _currentGameMode;
     private bool _playerIsAlreadyDead;
+    private InputReader _inputReader;
 
     [SerializeField] private bool _testingMobile;
 
@@ -53,12 +54,31 @@ public class GameManager : MonoBehaviour, IGameManager
         #elif UNITY_STANDALONE || UNITY_EDITOR
             _currentPlatform = PlatformType.PC;
         #endif
+    }
 
+    private void OnEnable() 
+    {
+        if(Time.timeScale == 0f) SetTimeScale(true);
+
+        #region Event Subscription
         PlayerEvents.PlayerTankDeath += () => _playerIsAlreadyDead = true;
+        if(_inputReader != null) _inputReader.OnGamePaused += PauseGame;
+        #endregion
+    }
+
+    private void OnDisable() 
+    {
+        #region  Event Desubscription
+        PlayerEvents.PlayerTankDeath -= () => _playerIsAlreadyDead = true;
+        if(_inputReader != null) _inputReader.OnGamePaused -= PauseGame;
+        #endregion
     }
 
     private void Start()
     {
+        if(TryResolveService())
+            _inputReader.OnGamePaused += PauseGame;
+
         if(_currentPlatform == PlatformType.PC && !_testingMobile)
         {
             var mobileInput = FindAnyObjectByType<MobileInputUIManager>();
@@ -90,5 +110,22 @@ public class GameManager : MonoBehaviour, IGameManager
         ServiceLocator.Instance.Unregister<IGameManager>(this);
         PlayerEvents.PlayerTankDeath -= () => _playerIsAlreadyDead = true;
         _playerIsAlreadyDead = false;
+    }
+
+    public void SetTimeScale(bool value)
+    {
+        if(value) Time.timeScale = 1;
+
+        else Time.timeScale = 0;
+    }
+
+    private void PauseGame()
+    {
+        SetTimeScale(false);
+    }
+
+    public bool TryResolveService()
+    {
+        return ServiceLocator.Instance.TryGet(out _inputReader);
     }
 }
