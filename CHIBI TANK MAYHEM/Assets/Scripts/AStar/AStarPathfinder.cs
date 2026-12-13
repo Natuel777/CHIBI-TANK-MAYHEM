@@ -17,6 +17,10 @@ public class AStarPathfinder : MonoBehaviour
         bool pathSuccess = false;
         Node startNode = _grid.NodeFromWorldPoint(request.pathStart);
         Node targetNode = _grid.NodeFromWorldPoint(request.pathEnd);
+        bool startWasBlocked = !startNode.isWalkable;
+
+        startNode = _grid.GetNearestWalkableNode(startNode);
+        targetNode = _grid.GetNearestWalkableNode(targetNode);
 
         if(startNode.isWalkable && targetNode.isWalkable)
         {
@@ -59,14 +63,14 @@ public class AStarPathfinder : MonoBehaviour
         
         if(pathSuccess)
         {
-            waypoints = RetracePath(startNode, targetNode);
+            waypoints = RetracePath(startNode, targetNode, startWasBlocked);
             pathSuccess = waypoints.Length > 0;
         } 
 
         callback(new PathResult(waypoints, pathSuccess, request.callback));
     }
 
-    private Vector3[] RetracePath(Node startNode, Node endNode)
+    private Vector3[] RetracePath(Node startNode, Node endNode, bool includeStart)
     {
         List<Node> path = new List<Node>();
         Node currentNode = endNode;
@@ -79,10 +83,10 @@ public class AStarPathfinder : MonoBehaviour
         path.Add(startNode);
         // La lista se armó desde el destino hasta el inicio: se la da vuelta para recorrerla en orden de marcha.
         path.Reverse();
-        return SimplifyPath(path);
+        return SimplifyPath(path, includeStart);
     }
 
-    private Vector3[] SimplifyPath(List<Node> path)
+    private Vector3[] SimplifyPath(List<Node> path, bool includeStart)
     {
         List<Vector3> waypoints = new List<Vector3>();
         Vector2 oldDirection = Vector2.zero;
@@ -106,6 +110,9 @@ public class AStarPathfinder : MonoBehaviour
 
         // El último waypoint siempre es el destino.
         waypoints.Add(path[path.Count - 1].worldPosition);
+
+        if(includeStart && path.Count > 1)
+            waypoints.Insert(0, path[0].worldPosition);
 
         return waypoints.ToArray();
     }

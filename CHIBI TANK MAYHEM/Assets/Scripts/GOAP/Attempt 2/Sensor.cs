@@ -8,14 +8,9 @@ public class Sensor : MonoBehaviour
     [SerializeField] private float _detectionRadius = 5f;
     [SerializeField] private LayerMask _targetLayers;
 
-    [Tooltip("Timer that revaluates what is within the bound of the Sensor's collider")]
-    [SerializeField] private float _timerInterval = 1f;
-
     //Cambiar tipo de collider a voluntad
     private SphereCollider _collider;
     private GameObject _target;
-    private Vector3 _targetLastKnownPosition;
-    private float _timer;
 
     public event Action OnTargetChanged = delegate {};
 
@@ -27,21 +22,6 @@ public class Sensor : MonoBehaviour
         _collider = GetComponent<SphereCollider>();
         _collider.isTrigger = true;
         _collider.radius = _detectionRadius;
-    }
-
-    private void Start() 
-    {
-        _timer = _timerInterval; 
-    }
-
-    private void Update()
-    {
-        _timer -= Time.deltaTime;
-
-        if(_timer > 0f) return;
-
-        _timer = _timerInterval;
-        UpdateTargetPosition(_target);
     }
 
     private void OnTriggerEnter(Collider other) 
@@ -62,13 +42,11 @@ public class Sensor : MonoBehaviour
 
     private void UpdateTargetPosition(GameObject target = null)
     {
+        GameObject previousTarget = _target;
         _target = target;
 
-        if(IsTargetInRange && (_targetLastKnownPosition != TargetPosition || _targetLastKnownPosition != Vector3.zero))
-        {
-            _targetLastKnownPosition = TargetPosition;
+        if(IsTargetInRange && _target != previousTarget)
             OnTargetChanged.Invoke();
-        }
     }
 
     #if UNITY_EDITOR

@@ -77,6 +77,41 @@ public class Grid : MonoBehaviour
         return _grid[x, y];
     }
 
+    public Node GetNearestWalkableNode(Node node)
+    {
+        if(node.isWalkable) return node;
+
+        Node nearest = null;
+        int nearestSqrDistance = int.MaxValue;
+        int maxRadius = Mathf.Max(_nodeCountInGridSizeX, _nodeCountInGridSizeY);
+
+        for(int radius = 1; radius <= maxRadius && radius * radius < nearestSqrDistance; radius++)
+        {
+            for(int x = -radius; x <= radius; x++)
+            {
+                for(int y = -radius; y <= radius; y++)
+                {
+                    if(Mathf.Abs(x) != radius && Mathf.Abs(y) != radius) continue;
+
+                    int checkX = node.gridX + x;
+                    int checkY = node.gridY + y;
+
+                    if(checkX < 0 || checkX >= _nodeCountInGridSizeX || checkY < 0 || checkY >= _nodeCountInGridSizeY) continue;
+
+                    Node candidate = _grid[checkX, checkY];
+                    int sqrDistance = x * x + y * y;
+
+                    if(!candidate.isWalkable || sqrDistance >= nearestSqrDistance) continue;
+
+                    nearest = candidate;
+                    nearestSqrDistance = sqrDistance;
+                }
+            }
+        }
+
+        return nearest ?? node;
+    }
+
     public List<Node> GetNeighbors(Node node)
     {
         List<Node> neighbors = new List<Node>();

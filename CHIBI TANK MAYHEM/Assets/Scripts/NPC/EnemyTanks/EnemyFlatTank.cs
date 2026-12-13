@@ -9,6 +9,7 @@ public class EnemyFlatTank : GoapAgent
     // Dsp poner en un SO
     [Header("Stats (Flat Tank)")]
     public float health = 100;
+    [SerializeField] private float _chaseRepathInterval = 1f;
     
     private GameObject _target;
     private Vector3 _destination;
@@ -24,7 +25,7 @@ public class EnemyFlatTank : GoapAgent
     {
         base.SetUpActions();
         actions.Add(new AgentAction.Builder(ActionName.ChasePlayer)
-                            .WithStrategy(new MoveStrategy(this, () => beliefs[Beliefs.PlayerInChaseRange].Location))
+                            .WithStrategy(new MoveStrategy(this, () => beliefs[Beliefs.PlayerInChaseRange].Location, _chaseRepathInterval, () => beliefs[Beliefs.PlayerInChaseRange].Evaluate()))
                             .WithPreconditions(new HashSet<AgentBeliefs> { beliefs[Beliefs.PlayerInChaseRange] })
                             .AddEffect(beliefs[Beliefs.PlayerInAttackRange])
                             .Build());

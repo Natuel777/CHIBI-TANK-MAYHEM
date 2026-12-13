@@ -155,7 +155,7 @@ MonoBehaviour:
   zoneDistanceThreshold: 15
   zoneDesignated: {fileID: 975223494}
   speed: 5
-  turnDistance: 5
+  turnDistance: 0.6
   _turnSpeed: 5
   _stoppingDistance: 2
   target: {fileID: 2077802091}
@@ -507,18 +507,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!225 &1923746521
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 324257288}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
 --- !u!224 &324257289
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7939,9 +7927,20 @@ MonoBehaviour:
     _timerText: {fileID: 693412650}
     _winScreen: {fileID: 324257290}
     _winScreenGroup: {fileID: 1923746521}
-    _levelDuration: 180
     _victoryColor: {r: 0.53628385, g: 0.93207544, b: 0.5258312, a: 0.392}
     _defeatColor: {r: 0.93, g: 0.3, b: 0.3, a: 0.392}
+--- !u!225 &1923746521
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 324257288}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1961478784
 GameObject:
   m_ObjectHideFlags: 0

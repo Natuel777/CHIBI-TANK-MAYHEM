@@ -13,6 +13,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
     [SerializeField] protected float statsTimerCount = 2f;
     [SerializeField] protected float zoneDistanceThreshold = 15f;
     [SerializeField] protected Transform zoneDesignated;
+    [SerializeField] private float _failedGoalCooldown = 3f;
 
     protected Rigidbody rb;
     protected float timer;
@@ -24,6 +25,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
     public ActionPlan plan;
     private IGoapPlanner _planner;
     protected AgentAction currentAction;
+    private readonly Dictionary<AgentGoal, float> _goalCooldowns = new Dictionary<AgentGoal, float>();
 
     protected Dictionary<Beliefs, AgentBeliefs> beliefs;
     protected BeliefFactory factory;
@@ -40,6 +42,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
     public Transform target;
     public bool HasPath => _path != null;
     public bool PathPending { get; private set; }
+    public bool PathFailed { get; private set; }
     private int _requestId;
     #endregion
 
@@ -165,6 +168,15 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
 
             if(currentAction.Complete)
             {
+                if(currentAction.Failed && currentGoal != null)
+                {
+                    _goalCooldowns[currentGoal] = Time.time + _failedGoalCooldown;
+
+                    #if UNITY_EDITOR
+                    Debug.Log($"{currentAction.Name} failed (no path). Goal {currentGoal.name} on cooldown for {_failedGoalCooldown}s.");
+                    #endif
+                }
+
                 #if UNITY_EDITOR
                 Debug.Log($"{currentAction.Name} completed.");
                 #endif
@@ -197,16 +209,21 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
     private void CalculatePlan()
     {
         float priority = currentGoal != null ? currentGoal.priority : 0f;
-        HashSet<AgentGoal> goalsToCheck = goals;
+        HashSet<AgentGoal> goalsToCheck = new HashSet<AgentGoal>(goals.Where(g => !IsOnCooldown(g)));
 
         // Si hay un objetivo actual, solo consideramos objetivos con mayor prioridad que el actual.
         if(currentGoal != null)
-            goalsToCheck = new HashSet<AgentGoal>(goals.Where(g => g.priority > priority));
+            goalsToCheck = new HashSet<AgentGoal>(goalsToCheck.Where(g => g.priority > priority));
 
         ActionPlan potentialPlan = _planner.Plan(this, goalsToCheck, lastGoal);
 
         if(potentialPlan != null)
             plan = potentialPlan;
+    }
+
+    private bool IsOnCooldown(AgentGoal goal)
+    {
+        return _goalCooldowns.TryGetValue(goal, out float availableAt) && Time.time < availableAt;
     }
 
     protected virtual void UpdateStats()
@@ -238,7 +255,13 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
     #region A*
     public void SetDestination(Vector3 destination)
     {
-        if(!TryResolveService()) return;
+        PathFailed = false;
+
+        if(!TryResolveService())
+        {
+            PathFailed = true;
+            return;
+        }
 
         int id = ++_requestId;
         PathPending = true;
@@ -248,16 +271,25 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
 
     public void SetRandomDestination(float radius)
     {
-        if(!TryResolveService()) return;
+        PathFailed = false;
+
+        if(!TryResolveService())
+        {
+            PathFailed = true;
+            return;
+        }
 
         if(_aStarManager.TryGetRandomWalkablePoint(transform.position, radius, out Vector3 point))
             SetDestination(point);
+
+        else PathFailed = true;
     }
 
     public void ResetPath()
     {
         _requestId++;
         PathPending = false;
+        PathFailed = false;
         StopFollowing();
     }
 
@@ -269,7 +301,11 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
         PathPending = false;
         StopFollowing();
 
-        if(!success) return;
+        if(!success)
+        {
+            PathFailed = true;
+            return;
+        }
 
         // Camino vacío: no hay nada que recorrer, el agente ya está en el destino.
         if(waypoints.Length == 0) return;

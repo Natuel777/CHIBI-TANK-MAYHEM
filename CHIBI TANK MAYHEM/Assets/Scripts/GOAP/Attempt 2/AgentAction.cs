@@ -13,6 +13,7 @@ public class AgentAction
     public ActionName Name;
     public float Cost;
     public bool Complete => _strategy.Complete;
+    public bool Failed => _strategy.Failed;
 
     // Para que una acción pueda efectuarse, una serie de precondiciones debe cumplirse
     public HashSet<AgentBeliefs> Preconditions = new();
