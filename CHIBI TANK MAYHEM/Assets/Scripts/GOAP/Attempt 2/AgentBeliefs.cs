@@ -116,7 +116,10 @@ public sealed class BeliefFactory
 
     private bool InRangeOf(Vector3 target, float range)
     {
-        float sqrDistance = (target - _agent.transform.position).sqrMagnitude;
+        //En el plano XZ y desde el punto de navegación del agente: la altura del objeto o del tanque no tiene que achicar la zona
+        Vector3 delta = target - _agent.NavigationPosition;
+        delta.y = 0f;
+        float sqrDistance = delta.sqrMagnitude;
         return sqrDistance < range * range;
     }
 }

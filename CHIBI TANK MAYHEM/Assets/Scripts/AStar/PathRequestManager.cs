@@ -11,6 +11,10 @@ public class PathRequestManager : MonoBehaviour
     private Grid _grid;
     private Queue<PathResult> _results = new Queue<PathResult>();
 
+    #if UNITY_EDITOR
+    private bool _agentRadiusWarned;
+    #endif
+
     private void Awake()
     {
         _instance = this;
@@ -38,6 +42,14 @@ public class PathRequestManager : MonoBehaviour
 
     public void RequestPath(PathRequest request)
     {
+        #if UNITY_EDITOR
+        if(request.agentRadius > _grid.MaxAgentRadius && !_agentRadiusWarned)
+        {
+            _agentRadiusWarned = true;
+            Debug.LogWarning($"PathRequestManager: un agente pide radio {request.agentRadius:F2} m pero el mapa de holgura solo llega a {_grid.MaxAgentRadius:F2} m (Grid > Max Agent Radius). Los nodos entre esas dos distancias a un obstáculo se van a usar de más.", this);
+        }
+        #endif
+
         ThreadStart threadStart = delegate
         {
             _instance._pathfinder.FindPath(request, _instance.FinishProcessingPath);
@@ -45,14 +57,16 @@ public class PathRequestManager : MonoBehaviour
         threadStart.Invoke();
     }
 
-    public bool TryGetRandomWalkablePoint(Vector3 center, float radius, out Vector3 point)
+    public bool TryGetRandomWalkablePoint(Vector3 center, float radius, out Vector3 point) => TryGetRandomWalkablePoint(center, radius, 0f, out point);
+
+    public bool TryGetRandomWalkablePoint(Vector3 center, float radius, float agentRadius, out Vector3 point)
     {
         for(int i = 0; i < 5; i++)
         {
             Vector2 offset = UnityEngine.Random.insideUnitCircle * radius;
             Node node = _grid.NodeFromWorldPoint(center + new Vector3(offset.x, 0f, offset.y));
 
-            if(!node.isWalkable) continue;
+            if(!_grid.IsWalkableFor(node, agentRadius)) continue;
 
             point = node.worldPosition;
             return true;
@@ -85,11 +99,15 @@ public struct PathResult
 public struct PathRequest
 {
     public Vector3 pathStart, pathEnd;
+    public float agentRadius; //radio (m) del agente: el A* solo usa nodos con al menos esa holgura libre alrededor
     public Action<Vector3[], bool> callback;
-    public PathRequest(Vector3 pathStart, Vector3 pathEnd, Action<Vector3[], bool> callback)
+    public PathRequest(Vector3 pathStart, Vector3 pathEnd, Action<Vector3[], bool> callback) : this(pathStart, pathEnd, 0f, callback) { }
+
+    public PathRequest(Vector3 pathStart, Vector3 pathEnd, float agentRadius, Action<Vector3[], bool> callback)
     {
         this.pathStart = pathStart;
         this.pathEnd = pathEnd;
+        this.agentRadius = agentRadius;
         this.callback = callback;
     }
 }

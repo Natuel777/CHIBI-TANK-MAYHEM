@@ -15,14 +15,15 @@ public class AStarPathfinder : MonoBehaviour
     {
         Vector3[] waypoints = new Vector3[0];
         bool pathSuccess = false;
+        float agentRadius = request.agentRadius; //solo se usan nodos con al menos esta holgura libre alrededor (0 = cualquier nodo caminable)
         Node startNode = _grid.NodeFromWorldPoint(request.pathStart);
         Node targetNode = _grid.NodeFromWorldPoint(request.pathEnd);
-        bool startWasBlocked = !startNode.isWalkable;
+        bool startWasBlocked = !_grid.IsWalkableFor(startNode, agentRadius);
 
-        startNode = _grid.GetNearestWalkableNode(startNode);
-        targetNode = _grid.GetNearestWalkableNode(targetNode);
+        startNode = _grid.GetNearestWalkableNode(startNode, agentRadius);
+        targetNode = _grid.GetNearestWalkableNode(targetNode, agentRadius);
 
-        if(startNode.isWalkable && targetNode.isWalkable)
+        if(_grid.IsWalkableFor(startNode, agentRadius) && _grid.IsWalkableFor(targetNode, agentRadius))
         {
             // Openset son los nodos ya verificados que no se recorrieron y son candidatos a recorrer.
             Heap<Node> openSet = new Heap<Node>(_grid.MaxSize);
@@ -42,7 +43,7 @@ public class AStarPathfinder : MonoBehaviour
 
                 foreach(Node neighbor in _grid.GetNeighbors(currentNode))
                 {
-                    if(!neighbor.isWalkable || closedSet.Contains(neighbor)) continue;
+                    if(!_grid.IsWalkableFor(neighbor, agentRadius) || closedSet.Contains(neighbor)) continue;
 
                     int newMovementCostToNeighbor = currentNode.gCost + GetDistance(currentNode, neighbor) + currentNode.movementPenalty;
 

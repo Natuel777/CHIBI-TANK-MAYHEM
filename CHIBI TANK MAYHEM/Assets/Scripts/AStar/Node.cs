@@ -5,6 +5,7 @@ public class Node : IHeapItem<Node>
     public bool isWalkable;
     public Vector3 worldPosition;
     public int gCost, hCost, gridX, gridY, movementPenalty;
+    public float clearance; //distancia (m) al obstáculo o al borde de la grilla más cercano. La calcula Grid.ComputeClearance
     private int _heapIndex;
     public Node parent;
 

@@ -80,7 +80,8 @@ public class EnemyTankMovement : ITankMotionState
     //arriveDistance: si > 0, a esa distancia se detiene (útil para quedarse a distancia de tiro en vez de embestir).
     public void Drive(Vector3 worldPoint, float speedPercent = 1f, float arriveDistance = 0f)
     {
-        Vector3 toTarget = worldPoint - _transform.position;
+        //Desde el centro de masa: es el punto sobre el que gira el cuerpo rígido (igual que EnemyFlatTank.NavigationPosition)
+        Vector3 toTarget = worldPoint - _rb.worldCenterOfMass;
         toTarget.y = 0f; //el giro es de guiñada (eje vertical): la altura del objetivo no importa
 
         Vector3 forward = _transform.forward;

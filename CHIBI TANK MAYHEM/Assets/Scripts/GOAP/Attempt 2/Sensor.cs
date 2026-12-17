@@ -52,10 +52,23 @@ public class Sensor : MonoBehaviour
     #if UNITY_EDITOR
     private void OnDrawGizmos() 
     {
+        // En Play, Awake iguala el radio del SphereCollider a _detectionRadius, y con el objeto (o un padre)
+        // seleccionado Unity dibuja el gizmo del collider con ese mismo radio: dibujar otro encima se ve doble.
+        // En edición el collider conserva el radio del prefab, así que acá sigue siendo el único que muestra el alcance real.
+        if(Application.isPlaying && IsSelectedInEditor()) return;
+
         Gizmos.color = IsTargetInRange ? Color.red : Color.green;
 
         //Acá cambia el método dependiendo de que collider estemos utilizando
         Gizmos.DrawWireSphere(transform.position, _detectionRadius);
+    }
+
+    private bool IsSelectedInEditor()
+    {
+        foreach(Transform selected in UnityEditor.Selection.transforms)
+            if(transform.IsChildOf(selected)) return true;
+
+        return false;
     }
     #endif
 }

@@ -14,6 +14,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
     [SerializeField] protected float zoneDistanceThreshold = 15f;
     [SerializeField] protected Transform zoneDesignated;
     [SerializeField] private float _failedGoalCooldown = 3f;
+    [SerializeField] protected float restingPositionRadius = 2f; //radio (m) de la creencia AgentAtRestingPosition: dentro de él el agente "está en su posición de descanso"
 
     #region Model
     public ParticularHealthModel healthModel;
@@ -47,6 +48,8 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
     public bool PathPending { get; private set; }
     public bool PathFailed { get; private set; }
     private int _requestId;
+    private float _pathAgentRadius = -1f; //-1 = todavía sin medir (ver PathAgentRadius)
+    private float _destinationArrivalRadius;
     #endregion
 
     #region Initialization
@@ -59,6 +62,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
 
     protected void Start() 
     {
+        ResolveArrivalRadii();
         SetUpTimers();
         SetUpBeliefs();
         SetUpActions();
@@ -86,7 +90,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
         factory.AddBelief(Beliefs.AgentIdle, () => !HasPath);
         factory.AddBelief(Beliefs.AgentMoving, () => HasPath);
         factory.AddLocationBelief(Beliefs.AgentIsOnZoneDesignated, zoneDistanceThreshold, zoneDesignated.position);
-        factory.AddLocationBelief(Beliefs.AgentAtRestingPosition, 2f, zoneDesignated.position);
+        factory.AddLocationBelief(Beliefs.AgentAtRestingPosition, restingPositionRadius, zoneDesignated.position);
         factory.AddSensorBeliefs(Beliefs.PlayerInChaseRange, chaseSensor);
         factory.AddSensorBeliefs(Beliefs.PlayerInAttackRange, attackSensor);
     }
@@ -258,7 +262,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
 
         int id = ++_requestId;
         PathPending = true;
-        _aStarManager.RequestPath(new PathRequest(transform.position, destination,
+        _aStarManager.RequestPath(new PathRequest(NavigationPosition, destination, PathAgentRadius,
             (waypoints, success) => OnPathFound(id, waypoints, success)));
     }
 
@@ -272,7 +276,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
             return;
         }
 
-        if(_aStarManager.TryGetRandomWalkablePoint(transform.position, radius, out Vector3 point))
+        if(_aStarManager.TryGetRandomWalkablePoint(NavigationPosition, radius, PathAgentRadius, out Vector3 point))
             SetDestination(point);
 
         else PathFailed = true;
@@ -304,7 +308,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
         if(waypoints.Length == 0) return;
 
         // Actualizamos el path y llamamos a la corrutina que lo recorrerá.
-        _path = new SmoothPath(waypoints, transform.position, turnDistance, _stoppingDistance);
+        _path = new SmoothPath(waypoints, NavigationPosition, turnDistance, _stoppingDistance);
         _followCoroutine = StartCoroutine(FollowPath());
     }
 
@@ -323,15 +327,15 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
         int pathIndex = 0;
         OnFollowStart(_path.lookPoints[0]);
         float speedPercent = 1;
-        float arrivalRadius = WaypointArrivalRadius;
+        float waypointRadius = WaypointArrivalRadius;
 
         while(followPath)
         {
-            Vector2 pos2D = new Vector2(transform.position.x, transform.position.z);
+            Vector2 pos2D = new Vector2(NavigationPosition.x, NavigationPosition.z);
 
             // Si ya recorrió todos los nodos / lines, termina. Esto, en clases que hereden de GAgent, debería hacerse mediante
             // base.FollowPath()
-            while(_path.turnBoundaries[pathIndex].HasCrossedLine(pos2D) || IsWithinArrivalRadius(pos2D, _path.lookPoints[pathIndex], arrivalRadius))
+            while(ReachedWaypoint(pathIndex, pos2D, waypointRadius))
             {
                 if(pathIndex == _path.finishLineIndex)
                 {
@@ -364,7 +368,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
     }
 
     // Radio de llegada (m, en el plano XZ): un nodo del camino se da por alcanzado si el agente queda a esta distancia, aunque no haya
-    // cruzado su línea de giro. En el último nodo cierra el camino. Un agente grande o con física casi nunca clava la línea exacta y
+    // cruzado su línea de giro. Rige los nodos intermedios; el último usa DestinationArrivalRadius. Un agente grande o con física casi nunca clava la línea exacta y
     // se queda a centímetros, o gira en el lugar alrededor del nodo. 0 = desactivado (comportamiento clásico de línea de giro).
     protected virtual float WaypointArrivalRadius => 0f;
 
@@ -374,6 +378,87 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
 
         Vector2 delta = new Vector2(point.x, point.z) - position2D;
         return delta.sqrMagnitude <= radius * radius;
+    }
+
+    // Radio de llegada (m, en XZ) del ÚLTIMO nodo del camino, o sea el destino. Va aparte del de los nodos intermedios: acá el camino tiene
+    // que cerrarse bien cerca del punto pedido, porque creencias como AgentAtRestingPosition miden la distancia a ese mismo punto.
+    protected virtual float DestinationArrivalRadius => 0f;
+
+    // Holgura (m) que se le suma al medio ancho del agente para pedirle al A* nodos con espacio libre alrededor.
+    protected virtual float PathClearanceMargin => 0.25f;
+
+    // Punto del agente desde el que se navega: se mide la llegada a los nodos, se arma el SmoothPath y se pide el camino. Por defecto es el
+    // pivote del transform. Un cuerpo rígido que gira sobre su centro de masa (EnemyFlatTank) lo cambia, así girar en el lugar no lo mueve.
+    public virtual Vector3 NavigationPosition => transform.position;
+
+    // Radio (m) con el que el A* tiene en cuenta el tamaño del agente: no usa nodos con menos holgura libre que esto. Se mide la primera vez
+    // que se pide y no en Awake, porque el centro de masa del tanque recién se fija en Start.
+    public float PathAgentRadius
+    {
+        get
+        {
+            if(_pathAgentRadius < 0f)
+            {
+                float halfWidth = MeasureFootprintHalfWidth();
+                _pathAgentRadius = halfWidth + PathClearanceMargin;
+
+                #if UNITY_EDITOR
+                Debug.Log($"{name}: radio de camino del A* = {_pathAgentRadius:F2} m (medio ancho {halfWidth:F2} m + margen {PathClearanceMargin:F2} m).", this);
+                #endif
+            }
+
+            return _pathAgentRadius;
+        }
+    }
+
+    // El camino se cierra al entrar en este radio. Si fuera parecido al de AgentAtRestingPosition, la acción de moverse terminaría con el agente
+    // todavía fuera de esa zona: la creencia seguiría falsa, el planner pediría otro camino que se cierra al instante y el agente quedaría quieto.
+    // Por eso se limita a la mitad: deja margen para que el último nodo (el centro de una celda) no coincida justo con el punto pedido.
+    private void ResolveArrivalRadii()
+    {
+        float maxAllowed = restingPositionRadius * 0.5f;
+        _destinationArrivalRadius = DestinationArrivalRadius;
+
+        if(_destinationArrivalRadius <= maxAllowed) return;
+
+        Debug.LogWarning($"{name}: el radio de llegada al destino ({_destinationArrivalRadius:F2} m) tiene que ser menor a la mitad del radio de AgentAtRestingPosition ({restingPositionRadius:F2} m). Se usa {maxAllowed:F2} m.", this);
+        _destinationArrivalRadius = maxAllowed;
+    }
+
+    private bool ReachedWaypoint(int pathIndex, Vector2 position2D, float waypointRadius)
+    {
+        float radius = pathIndex == _path.finishLineIndex ? _destinationArrivalRadius : waypointRadius;
+
+        return _path.turnBoundaries[pathIndex].HasCrossedLine(position2D) || IsWithinArrivalRadius(position2D, _path.lookPoints[pathIndex], radius);
+    }
+
+    // Medio ancho del agente (m) respecto de NavigationPosition, medido sobre sus colliders sólidos. Los triggers (sensores, zonas) no son
+    // cuerpo y se ignoran. De un BoxCollider se usan sus 8 esquinas; de cualquier otro, las 8 esquinas de su caja envolvente (bounds).
+    private float MeasureFootprintHalfWidth()
+    {
+        Vector3 origin = NavigationPosition;
+        Vector3 right = transform.right;
+        float halfWidth = 0f;
+
+        foreach(Collider col in GetComponentsInChildren<Collider>())
+        {
+            if(col.isTrigger || !col.enabled) continue;
+
+            BoxCollider box = col as BoxCollider;
+            Vector3 center = box != null ? box.center : col.bounds.center;
+            Vector3 half = box != null ? box.size * 0.5f : col.bounds.extents;
+
+            for(int i = 0; i < 8; i++)
+            {
+                Vector3 corner = center + new Vector3((i & 1) == 0 ? -half.x : half.x,
+                                                      (i & 2) == 0 ? -half.y : half.y,
+                                                      (i & 4) == 0 ? -half.z : half.z);
+                Vector3 worldCorner = box != null ? box.transform.TransformPoint(corner) : corner;
+                halfWidth = Mathf.Max(halfWidth, Mathf.Abs(Vector3.Dot(worldCorner - origin, right)));
+            }
+        }
+
+        return halfWidth;
     }
 
     // Ganchos de FollowPath: las clases hijas pueden cambiar CÓMO se recorre el camino (por ejemplo, un tanque con física)

@@ -90,6 +90,14 @@ public class EnemyFlatTank : GoapAgent
 
     protected override float WaypointArrivalRadius => _data.waypointArrivalRadius;
 
+    protected override float DestinationArrivalRadius => _data.destinationArrivalRadius;
+
+    protected override float PathClearanceMargin => _data.pathClearanceMargin;
+
+    //El tanque gira sobre su centro de masa, no sobre el pivote del modelo (que queda atrás). Navegar desde el centro de masa evita que, al
+    //pivotar en el lugar, el punto que guía describa un círculo alrededor del nodo (el "vuelta y vuelta")
+    public override Vector3 NavigationPosition => rb != null ? rb.worldCenterOfMass : transform.position;
+
     private void LateUpdate() => _trackAnimation?.ArtificialUpdate();
 
     //Ganchos de GoapAgent.FollowPath: el camino del A* se recorre con EnemyTankMovement en vez de teletransportar el transform

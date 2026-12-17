@@ -24,7 +24,7 @@ MonoBehaviour:
   m_MinSize: {x: 300, y: 112}
   m_MaxSize: {x: 24288, y: 16192}
   vertical: 0
-  controlID: 4128
+  controlID: 5734
   draggingID: 0
 --- !u!114 &2
 MonoBehaviour:
@@ -47,10 +47,10 @@ MonoBehaviour:
     m_TextWithWhitespace: "Game\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 287.4
-    y: 24
+    x: 286.4
+    y: 79.200005
     width: 838.7999
-    height: 458
+    height: 462
   m_SerializedDataModeController:
     m_DataMode: 0
     m_PreferredDataMode: 0
@@ -109,22 +109,22 @@ MonoBehaviour:
       x: 0
       y: 21
       width: 838.7999
-      height: 437
-    m_Scale: {x: 0.505787, y: 0.505787}
-    m_Translation: {x: 419.39996, y: 218.5}
+      height: 441
+    m_Scale: {x: 0.5104167, y: 0.5104167}
+    m_Translation: {x: 419.39996, y: 220.49998}
     m_MarginLeft: 0
     m_MarginRight: 0
     m_MarginTop: 0
     m_MarginBottom: 0
     m_LastShownAreaInsideMargins:
       serializedVersion: 2
-      x: -829.2027
-      y: -432.00003
-      width: 1658.4054
-      height: 864.00006
+      x: -821.6815
+      y: -431.99994
+      width: 1643.363
+      height: 863.99994
     m_MinimalGUI: 1
-  m_defaultScale: 0.505787
-  m_LastWindowPixelSize: {x: 1048.4999, y: 572.5}
+  m_defaultScale: 0.5104167
+  m_LastWindowPixelSize: {x: 1048.4999, y: 577.5}
   m_ClearInEditMode: 1
   m_NoCameraWarning: 1
   m_LowResolutionForAspectRatios: 00000000000000000000
@@ -155,7 +155,7 @@ MonoBehaviour:
   m_MinSize: {x: 200, y: 112}
   m_MaxSize: {x: 16192, y: 16192}
   vertical: 1
-  controlID: 4181
+  controlID: 5735
   draggingID: 0
 --- !u!114 &4
 MonoBehaviour:
@@ -181,7 +181,7 @@ MonoBehaviour:
   m_MinSize: {x: 200, y: 56}
   m_MaxSize: {x: 16192, y: 8096}
   vertical: 0
-  controlID: 4119
+  controlID: 5589
   draggingID: 0
 --- !u!114 &5
 MonoBehaviour:
@@ -202,8 +202,8 @@ MonoBehaviour:
     y: 0
     width: 286.4
     height: 488
-  m_MinSize: {x: 201, y: 226}
-  m_MaxSize: {x: 4001, y: 4026}
+  m_MinSize: {x: 200, y: 200}
+  m_MaxSize: {x: 4000, y: 4000}
   m_ActualView: {fileID: 6}
   m_Panes:
   - {fileID: 6}
@@ -1060,9 +1060,9 @@ MonoBehaviour:
   m_AudioPlay: 0
   m_DebugDrawModesUseInteractiveLightBakingData: 0
   m_Position:
-    m_Target: {x: -9.315727, y: 1.8189576, z: -8.562325}
+    m_Target: {x: 24.743715, y: -1.0081487, z: -12.148881}
     speed: 2
-    m_Value: {x: -9.315727, y: 1.8189576, z: -8.562325}
+    m_Value: {x: 24.743715, y: -1.0081487, z: -12.148881}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 0
@@ -1109,13 +1109,13 @@ MonoBehaviour:
     m_gridOpacity: 0.5
     m_NearestPlaneToHandleMode: 0
   m_Rotation:
-    m_Target: {x: -0.38794637, y: -0.0038914247, z: 0.0016366952, w: -0.92168766}
+    m_Target: {x: -0.31899247, y: -0.09590387, z: 0.032463264, w: -0.9423496}
     speed: 2
-    m_Value: {x: -0.38794085, y: -0.0038913696, z: 0.0016366721, w: -0.9216746}
+    m_Value: {x: -0.31898764, y: -0.09590242, z: 0.032462772, w: -0.94233537}
   m_Size:
-    m_Target: 24.974478
+    m_Target: 39.554768
     speed: 2
-    m_Value: 24.974478
+    m_Value: 39.554768
   m_Ortho:
     m_Target: 0
     speed: 2
@@ -1250,7 +1250,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 1
   m_Script: {fileID: 12006, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: ConsoleWindow
+  m_Name: ProjectBrowser
   m_EditorClassIdentifier: 
   m_Children: []
   m_Position:
@@ -1259,14 +1259,14 @@ MonoBehaviour:
     y: 488
     width: 1127.2
     height: 276.8
-  m_MinSize: {x: 50, y: 50}
-  m_MaxSize: {x: 4000, y: 4000}
-  m_ActualView: {fileID: 12}
+  m_MinSize: {x: 230, y: 250}
+  m_MaxSize: {x: 10000, y: 10000}
+  m_ActualView: {fileID: 11}
   m_Panes:
   - {fileID: 11}
   - {fileID: 12}
-  m_Selected: 1
-  m_LastSelected: 0
+  m_Selected: 0
+  m_LastSelected: 1
 --- !u!114 &11
 MonoBehaviour:
   m_ObjectHideFlags: 52
@@ -1289,9 +1289,9 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 563.2
+    y: 567.2
     width: 1126.2
-    height: 254.79999
+    height: 250.79999
   m_SerializedDataModeController:
     m_DataMode: 0
     m_PreferredDataMode: 0
@@ -1316,7 +1316,7 @@ MonoBehaviour:
     m_SkipHidden: 0
     m_SearchArea: 1
     m_Folders:
-    - Assets/Scripts/interfaces
+    - Assets/FlyWeight/Enemies
     m_Globs: []
     m_ProductIds: 
     m_AnyWithAssetOrigin: 0
@@ -1326,18 +1326,18 @@ MonoBehaviour:
   m_ViewMode: 1
   m_StartGridSize: 16
   m_LastFolders:
-  - Assets/Scripts/interfaces
+  - Assets/FlyWeight/Enemies
   m_LastFoldersGridSize: 16
   m_LastProjectPath: C:\Users\nahue\Documents\CHIBI-TANK-MAYHEM\CHIBI TANK MAYHEM
   m_LockTracker:
     m_IsLocked: 0
   m_LastLocalAssetsSearchArea: 1
   m_FolderTreeState:
-    scrollPos: {x: 0, y: 685.2}
+    scrollPos: {x: 0, y: 479}
     m_SelectedIDs:
-    - m_Data: 63210
+    - m_Data: 63344
     m_LastClickedID:
-      m_Data: 63210
+      m_Data: 63344
     m_ExpandedIDs:
     - m_Data: 0
     - m_Data: 63170
@@ -1365,6 +1365,7 @@ MonoBehaviour:
     - m_Data: 63214
     - m_Data: 63216
     - m_Data: 63218
+    - m_Data: 63342
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1451,10 +1452,10 @@ MonoBehaviour:
       m_ResourceFile: 
   m_ListAreaState:
     m_SelectedInstanceIDs:
-    - m_Data: 74214
+    - m_Data: -4300
     m_LastClickedEntityId:
-      m_Data: 74214
-    m_HadKeyboardFocusLastEvent: 1
+      m_Data: -4300
+    m_HadKeyboardFocusLastEvent: 0
     m_ExpandedInstanceIDs:
     - m_Data: 194198
     - m_Data: 238396
@@ -1562,8 +1563,8 @@ MonoBehaviour:
     y: 0
     width: 408.80005
     height: 764.8
-  m_MinSize: {x: 276, y: 76}
-  m_MaxSize: {x: 4001, y: 4026}
+  m_MinSize: {x: 275, y: 50}
+  m_MaxSize: {x: 4000, y: 4000}
   m_ActualView: {fileID: 14}
   m_Panes:
   - {fileID: 14}
@@ -1614,7 +1615,7 @@ MonoBehaviour:
     m_ControlHash: -371814159
     m_PrefName: Preview_InspectorPreview
   m_LastInspectedObjectEntityId:
-    m_Data: 0
+    m_Data: -4300
   m_LastVerticalScrollValue: 0
   m_GlobalObjectId: 
   m_InspectorMode: 0

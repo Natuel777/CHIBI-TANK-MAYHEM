@@ -23,7 +23,7 @@ MonoBehaviour:
   acceleration: 12
   deceleration: 18
   maxTurnRate: 90
-  turnAcceleration: 23.1
+  turnAcceleration: 360
   pitchTiltAmount: 0.68
   pitchTiltSmoothTime: 0.25
   groundNormalSmoothing: 8
@@ -34,8 +34,10 @@ MonoBehaviour:
   suspensionDampingRatio: 1
   fullTurnAngle: 45
   turnInPlaceAngle: 60
-  waypointArrivalRadius: 3
+  waypointArrivalRadius: 2
+  destinationArrivalRadius: 1
   trackSurfaceSpeed: 0.752
   trackHalfGauge: 1.694
   trackDirectionDamping: 0.1
   trackSpeedDamping: 0.05
+  pathClearanceMargin: 0.3

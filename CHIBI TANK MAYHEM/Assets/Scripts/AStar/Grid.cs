@@ -7,6 +7,13 @@ public class Grid : MonoBehaviour
     [SerializeField] private float _nodeRadius;
     [SerializeField] private LayerMask _unwalkeableMasks;
 
+    #region Agent Size
+    [Tooltip("Radio máximo (m) de agente que soporta el mapa de holgura: los obstáculos se buscan hasta esa distancia. Un agente más ancho necesita subir este valor.")]
+    [SerializeField] private float _maxAgentRadius = 6f;
+    [Tooltip("Solo para depurar: pinta en magenta los nodos caminables donde un agente de este radio NO entra. 0 = apagado. El radio de cada agente sale en la consola al pedir su primer camino.")]
+    [SerializeField] private float _gizmoAgentRadius = 0f;
+    #endregion
+
     #region Weights
     [Tooltip("Each TerrainType object should be assign with one layerMask per object, otherwise will mess up the code")]
     [SerializeField] private TerrainType[] _walkableRegions;
@@ -24,6 +31,7 @@ public class Grid : MonoBehaviour
     private int _nodeCountInGridSizeX, _nodeCountInGridSizeY;
 
     public int MaxSize => _nodeCountInGridSizeX * _nodeCountInGridSizeY;
+    public float MaxAgentRadius => _maxAgentRadius;
 
     private void Start() 
     {
@@ -63,7 +71,43 @@ public class Grid : MonoBehaviour
         }
 
         BlurPenaltyMap(3);
+        ComputeClearance();
     }
+
+    // Mapa de holgura: a cada nodo caminable le guarda la distancia real (m) hasta el collider de obstáculo más cercano o hasta el borde de
+    // la grilla (lo que queda afuera se desconoce, así que cuenta como obstáculo). Se calcula una sola vez; después cada pedido de camino
+    // decide con IsWalkableFor si el nodo le sirve a un agente de cierto radio, y la misma grilla vale para agentes de cualquier tamaño.
+    private void ComputeClearance()
+    {
+        float halfSizeX = _gridWorldSize.x / 2;
+        float halfSizeZ = _gridWorldSize.y / 2;
+
+        foreach(Node node in _grid)
+        {
+            if(!node.isWalkable)
+            {
+                node.clearance = 0f;
+                continue;
+            }
+
+            Vector3 point = node.worldPosition;
+            float nearest = Mathf.Min(halfSizeX - Mathf.Abs(point.x - transform.position.x), halfSizeZ - Mathf.Abs(point.z - transform.position.z));
+
+            // Solo se buscan obstáculos hasta _maxAgentRadius: más lejos no cambia nada para los agentes que soporta.
+            foreach(Collider col in Physics.OverlapSphere(point, _maxAgentRadius, _unwalkeableMasks))
+            {
+                // ClosestPoint solo funciona con Box, Sphere, Capsule y MeshCollider convexo: con cualquier otro se usa su caja envolvente.
+                Vector3 closest = (col is MeshCollider mesh && !mesh.convex) ? col.bounds.ClosestPoint(point) : col.ClosestPoint(point);
+                nearest = Mathf.Min(nearest, Vector3.Distance(point, closest));
+            }
+
+            node.clearance = nearest;
+        }
+    }
+
+    // ¿Le sirve este nodo a un agente de ese radio? Además de ser caminable, tiene que tener al menos esa holgura libre alrededor.
+    // Con radio 0 queda igual que mirar solo isWalkable.
+    public bool IsWalkableFor(Node node, float agentRadius) => node.isWalkable && node.clearance >= agentRadius;
 
     public Node NodeFromWorldPoint(Vector3 worldPosition)
     {
@@ -77,9 +121,9 @@ public class Grid : MonoBehaviour
         return _grid[x, y];
     }
 
-    public Node GetNearestWalkableNode(Node node)
+    public Node GetNearestWalkableNode(Node node, float agentRadius = 0f)
     {
-        if(node.isWalkable) return node;
+        if(IsWalkableFor(node, agentRadius)) return node;
 
         Node nearest = null;
         int nearestSqrDistance = int.MaxValue;
@@ -101,7 +145,7 @@ public class Grid : MonoBehaviour
                     Node candidate = _grid[checkX, checkY];
                     int sqrDistance = x * x + y * y;
 
-                    if(!candidate.isWalkable || sqrDistance >= nearestSqrDistance) continue;
+                    if(!IsWalkableFor(candidate, agentRadius) || sqrDistance >= nearestSqrDistance) continue;
 
                     nearest = candidate;
                     nearestSqrDistance = sqrDistance;
@@ -232,6 +276,8 @@ public class Grid : MonoBehaviour
                 }
                 
                 else Gizmos.color = Color.red;
+
+                if(node.isWalkable && _gizmoAgentRadius > 0f && node.clearance < _gizmoAgentRadius) Gizmos.color = Color.magenta;
 
                 Gizmos.DrawCube(node.worldPosition, Vector3.one * (_nodeDiamenter - 0.4f));
             }  
