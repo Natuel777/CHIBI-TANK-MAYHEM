@@ -30,4 +30,17 @@ public class EnemyFlatTank : GoapAgent
                             .AddEffect(beliefs[Beliefs.PlayerInAttackRange])
                             .Build());
     }
+
+    protected override void SetUpGoals()
+    {
+        base.SetUpGoals();
+        goals.Add(new AgentGoal.Builder(GoalName.KeepAgentHealthy)
+                                .WithPrority(2f)
+                                .WithDesiredEffects(beliefs[Beliefs.AgentAtRestingPosition])
+                                .Build());
+        goals.Add(new AgentGoal.Builder(GoalName.DestroyPlayer)
+                                .WithPrority(3f)
+                                .WithDesiredEffects(beliefs[Beliefs.PlayerIsDead])
+                                .Build());
+    }
 }

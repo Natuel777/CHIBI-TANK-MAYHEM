@@ -9,7 +9,7 @@ public enum Beliefs
     AgentMoving,
     AgentIsHealthy,
     AgentLowHealth,
-    AgentAttackingPlayer,
+    PlayerIsDead,
 
     #region Location Beliefs
     AgentIsOnZoneDesignated,

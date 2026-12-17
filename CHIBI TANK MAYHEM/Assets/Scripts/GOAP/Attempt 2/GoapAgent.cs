@@ -51,7 +51,6 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
     {
         rb = GetComponent<Rigidbody>();
         rb.freezeRotation = true;
-
         _planner = new GoapPlanner();
     }
 
@@ -108,7 +107,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
 
     }
 
-    protected void SetUpGoals()
+    protected virtual void SetUpGoals()
     {
         goals = new HashSet<AgentGoal>();
         goals.Add(new AgentGoal.Builder(GoalName.ChillOut)
@@ -119,14 +118,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
                                 .WithPrority(1f)
                                 .WithDesiredEffects(beliefs[Beliefs.AgentMoving])
                                 .Build());
-        goals.Add(new AgentGoal.Builder(GoalName.KeepAgentHealthy)
-                                .WithPrority(2f)
-                                .WithDesiredEffects(beliefs[Beliefs.AgentAtRestingPosition])
-                                .Build());
-        goals.Add(new AgentGoal.Builder(GoalName.DestroyPlayer)
-                                .WithPrority(3f)
-                                .WithDesiredEffects(beliefs[Beliefs.PlayerInAttackRange])
-                                .Build());
+        
     }
     #endregion
 
@@ -249,8 +241,6 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
         currentAction = null;
         plan = null;
     }
-
-    
 
     #region A*
     public void SetDestination(Vector3 destination)
