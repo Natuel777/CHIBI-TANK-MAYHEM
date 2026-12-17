@@ -15,6 +15,10 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
     [SerializeField] protected Transform zoneDesignated;
     [SerializeField] private float _failedGoalCooldown = 3f;
 
+    #region Model
+    public ParticularHealthModel healthModel;
+    #endregion
+
     protected Rigidbody rb;
     protected float timer;
 
@@ -46,7 +50,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
     #endregion
 
     #region Initialization
-    protected void Awake() 
+    protected virtual void Awake() 
     {
         rb = GetComponent<Rigidbody>();
         rb.freezeRotation = true;
@@ -319,6 +323,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
         int pathIndex = 0;
         OnFollowStart(_path.lookPoints[0]);
         float speedPercent = 1;
+        float arrivalRadius = WaypointArrivalRadius;
 
         while(followPath)
         {
@@ -326,7 +331,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
 
             // Si ya recorrió todos los nodos / lines, termina. Esto, en clases que hereden de GAgent, debería hacerse mediante
             // base.FollowPath()
-            while(_path.turnBoundaries[pathIndex].HasCrossedLine(pos2D))
+            while(_path.turnBoundaries[pathIndex].HasCrossedLine(pos2D) || IsWithinArrivalRadius(pos2D, _path.lookPoints[pathIndex], arrivalRadius))
             {
                 if(pathIndex == _path.finishLineIndex)
                 {
@@ -356,6 +361,19 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
 
         _path = null;
         _followCoroutine = null;
+    }
+
+    // Radio de llegada (m, en el plano XZ): un nodo del camino se da por alcanzado si el agente queda a esta distancia, aunque no haya
+    // cruzado su línea de giro. En el último nodo cierra el camino. Un agente grande o con física casi nunca clava la línea exacta y
+    // se queda a centímetros, o gira en el lugar alrededor del nodo. 0 = desactivado (comportamiento clásico de línea de giro).
+    protected virtual float WaypointArrivalRadius => 0f;
+
+    private static bool IsWithinArrivalRadius(Vector2 position2D, Vector3 point, float radius)
+    {
+        if(radius <= 0f) return false;
+
+        Vector2 delta = new Vector2(point.x, point.z) - position2D;
+        return delta.sqrMagnitude <= radius * radius;
     }
 
     // Ganchos de FollowPath: las clases hijas pueden cambiar CÓMO se recorre el camino (por ejemplo, un tanque con física)

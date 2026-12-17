@@ -1,6 +1,6 @@
 using UnityEngine;
 
-//Vista de las orugas del tanque. Traduce el avance y el giro REALES del modelo (PlayerMovement) a los parámetros del
+//Vista de las orugas del tanque. Traduce el avance y el giro REALES del modelo (cualquier ITankMotionState: PlayerMovement o EnemyTankMovement) a los parámetros del
 //Animator "TankMovement": un Blend Tree 2D (Freeform Cartesian) con los clips Forward / Backwards / TurningLeft / TurningRight.
 //
 //POR QUÉ SE LEE EL MODELO Y NO EL INPUT
@@ -38,11 +38,11 @@ public sealed class TankMovementAnimation
     private static readonly int MoveSpeedHash = Animator.StringToHash("MoveSpeed");
 
     private readonly Animator _animator;
-    private readonly PlayerMovement _movement;
+    private readonly ITankMotionState _movement;
     private readonly float _trackSurfaceSpeed, _trackHalfGauge, 
                             _directionDamping, _speedDamping;
 
-    public TankMovementAnimation(Animator animator, PlayerMovement movement,
+    public TankMovementAnimation(Animator animator, ITankMotionState movement,
                                 float trackSurfaceSpeed, float trackHalfGauge,
                                 float directionDamping, float speedDamping)
     {

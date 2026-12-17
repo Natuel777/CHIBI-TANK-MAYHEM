@@ -49,6 +49,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CannonBulletFactory
   bulletPrefabs:
   - {fileID: 7812029982772183223, guid: 71aea3288b8bcc24085b63b5c22c4fa2, type: 3}
+  - {fileID: 8010319100806334583, guid: 3835d9db6bdd6d341add7ceb8f4508d9, type: 3}
   initialStockPerType: 15
 --- !u!114 &5430436104168751228
 MonoBehaviour:

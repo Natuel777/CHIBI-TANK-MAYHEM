@@ -20,7 +20,7 @@ using UnityEngine;
 //masa y la física lo resolvía como un impulso puntual → torque enorme → el tanque volcaba o volaba.
 //El collider sigue estando y sigue chocando normal contra paredes y objetos grandes; simplemente
 //dejó de ser la pieza que toca el piso.
-public class PlayerMovement : IInputInitialize, IServiceConsumer
+public class PlayerMovement : IInputInitialize, IServiceConsumer, ITankMotionState
 {
     private Transform _transform;
     private Transform _meshTransform;

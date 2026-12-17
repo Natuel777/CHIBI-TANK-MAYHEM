@@ -5632,6 +5632,7 @@ MonoBehaviour:
   _groundMask:
     serializedVersion: 2
     m_Bits: 384
+  _animator: {fileID: 2777734002755288926}
 --- !u!1 &8479448215763223620
 GameObject:
   m_ObjectHideFlags: 0

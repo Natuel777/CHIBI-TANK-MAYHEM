@@ -16,11 +16,21 @@ public class EnemyFlatTank : GoapAgent
     [SerializeField] private Transform _meshTransform;
     [SerializeField] private Transform[] _suspensionPoints;
     [SerializeField] private LayerMask _groundMask = ~0;
+
+    [Header("View (Flat Tank)")]
+    [SerializeField] private Animator _animator;
     
     private GameObject _target;
     private Vector3 _destination;
     private IGameManager _gameManager;
     private EnemyTankMovement _movement;
+    private TankMovementAnimation _trackAnimation;
+
+    protected override void Awake() 
+    {
+        base.Awake();
+        healthModel = new ParticularHealthModel(_data.health, FlatTankDeathSequence);  
+    }
 
     protected override void SetUpBeliefs()
     {
@@ -33,6 +43,11 @@ public class EnemyFlatTank : GoapAgent
     protected override void SetUpActions()
     {
         _movement = new EnemyTankMovement(transform, _meshTransform, _suspensionPoints, rb, _groundMask, _data);
+
+        //Sin Animator asignado (modelo sin esqueleto animado) no hay vista de orugas que crear, igual que en Player
+        if(_animator != null)
+            _trackAnimation = new TankMovementAnimation(_animator, _movement, _data.trackSurfaceSpeed, _data.trackHalfGauge,
+                                                        _data.trackDirectionDamping, _data.trackSpeedDamping);
         base.SetUpActions();
         actions.Add(new AgentAction.Builder(ActionName.ChasePlayer)
                             .WithStrategy(new ChasePlayerBehaviour(this, _movement, 
@@ -73,6 +88,10 @@ public class EnemyFlatTank : GoapAgent
 
     private void FixedUpdate() => _movement?.ArtificialFixedUpdate();
 
+    protected override float WaypointArrivalRadius => _data.waypointArrivalRadius;
+
+    private void LateUpdate() => _trackAnimation?.ArtificialUpdate();
+
     //Ganchos de GoapAgent.FollowPath: el camino del A* se recorre con EnemyTankMovement en vez de teletransportar el transform
     protected override void OnFollowStart(Vector3 firstPoint)
     {
@@ -86,5 +105,10 @@ public class EnemyFlatTank : GoapAgent
         if(_gameManager == null && !ServiceLocator.Instance.TryGetOptional(out _gameManager)) return false;
 
         return _gameManager.PlayerIsAlreadyDead;
+    }
+
+    private void FlatTankDeathSequence()
+    {
+        
     }
 }

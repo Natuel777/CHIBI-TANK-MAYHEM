@@ -302,7 +302,7 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 43.2
+    y: 0
     width: 1536
     height: 36
   m_SerializedDataModeController:
@@ -672,7 +672,7 @@ MonoBehaviour:
       height: 864.00006
     m_MinimalGUI: 1
   m_defaultScale: 0.505787
-  m_LastWindowPixelSize: {x: 1048.4999, y: 572.5}
+  m_LastWindowPixelSize: {x: 838.7999, y: 458}
   m_ClearInEditMode: 1
   m_NoCameraWarning: 1
   m_LowResolutionForAspectRatios: 00000000000000000000
@@ -701,7 +701,7 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 79.200005
+    y: 24
     width: 285.4
     height: 458
   m_SerializedDataModeController:
@@ -844,8 +844,8 @@ MonoBehaviour:
     m_TextWithWhitespace: "Scene\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 286.4
-    y: 79.200005
+    x: 287.4
+    y: 24
     width: 838.7999
     height: 458
   m_SerializedDataModeController:
@@ -1627,7 +1627,7 @@ MonoBehaviour:
   m_Size:
     m_Target: 9.816733
     speed: 2
-    m_Value: 10.279302
+    m_Value: 9.816733
   m_Ortho:
     m_Target: 0
     speed: 2
@@ -1774,7 +1774,7 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 563.2
+    y: 508
     width: 1126.2
     height: 254.79999
   m_SerializedDataModeController:
@@ -1825,32 +1825,31 @@ MonoBehaviour:
       m_Data: 191202
     m_ExpandedIDs:
     - m_Data: 0
-    - m_Data: 58714
-    - m_Data: 58716
-    - m_Data: 58718
-    - m_Data: 58720
-    - m_Data: 58722
-    - m_Data: 58724
-    - m_Data: 58726
-    - m_Data: 58728
-    - m_Data: 58730
-    - m_Data: 58732
-    - m_Data: 58734
-    - m_Data: 58736
-    - m_Data: 58738
-    - m_Data: 58740
-    - m_Data: 58742
-    - m_Data: 58744
-    - m_Data: 58746
-    - m_Data: 58748
-    - m_Data: 58750
-    - m_Data: 75288
-    - m_Data: 75330
-    - m_Data: 75358
-    - m_Data: 75368
-    - m_Data: 86610
-    - m_Data: 160908
-    - m_Data: 191170
+    - m_Data: 63170
+    - m_Data: 63172
+    - m_Data: 63174
+    - m_Data: 63176
+    - m_Data: 63178
+    - m_Data: 63180
+    - m_Data: 63182
+    - m_Data: 63184
+    - m_Data: 63186
+    - m_Data: 63188
+    - m_Data: 63190
+    - m_Data: 63192
+    - m_Data: 63194
+    - m_Data: 63196
+    - m_Data: 63198
+    - m_Data: 63200
+    - m_Data: 63202
+    - m_Data: 63204
+    - m_Data: 63206
+    - m_Data: 63208
+    - m_Data: 63210
+    - m_Data: 63212
+    - m_Data: 63214
+    - m_Data: 63216
+    - m_Data: 63218
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1884,31 +1883,31 @@ MonoBehaviour:
       m_Data: 0
     m_ExpandedIDs:
     - m_Data: 0
-    - m_Data: 58714
-    - m_Data: 58716
-    - m_Data: 58718
-    - m_Data: 58720
-    - m_Data: 58722
-    - m_Data: 58724
-    - m_Data: 58726
-    - m_Data: 58728
-    - m_Data: 58730
-    - m_Data: 58732
-    - m_Data: 58734
-    - m_Data: 58736
-    - m_Data: 58738
-    - m_Data: 58740
-    - m_Data: 58742
-    - m_Data: 58744
-    - m_Data: 58746
-    - m_Data: 58748
-    - m_Data: 58750
-    - m_Data: 75330
-    - m_Data: 75358
-    - m_Data: 75368
-    - m_Data: 86610
-    - m_Data: 160908
-    - m_Data: 191170
+    - m_Data: 63170
+    - m_Data: 63172
+    - m_Data: 63174
+    - m_Data: 63176
+    - m_Data: 63178
+    - m_Data: 63180
+    - m_Data: 63182
+    - m_Data: 63184
+    - m_Data: 63186
+    - m_Data: 63188
+    - m_Data: 63190
+    - m_Data: 63192
+    - m_Data: 63194
+    - m_Data: 63196
+    - m_Data: 63198
+    - m_Data: 63200
+    - m_Data: 63202
+    - m_Data: 63204
+    - m_Data: 63206
+    - m_Data: 63208
+    - m_Data: 63210
+    - m_Data: 63212
+    - m_Data: 63214
+    - m_Data: 63216
+    - m_Data: 63218
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -2049,8 +2048,8 @@ MonoBehaviour:
     m_TextWithWhitespace: "Inspector\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 1127.2001
-    y: 79.200005
+    x: 1128.2
+    y: 24
     width: 407.80005
     height: 738.8
   m_SerializedDataModeController:

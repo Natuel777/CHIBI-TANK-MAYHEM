@@ -34,4 +34,12 @@ public class EnemyFlatTanksSettingsSO : ScriptableObject
     [Header("Steering")]
     public float fullTurnAngle = 45f;    //a partir de este desvío (grados) gira a tope; por debajo gira proporcional
     public float turnInPlaceAngle = 60f; //a partir de este desvío deja de avanzar y gira en el lugar
+    public float waypointArrivalRadius = 1.5f; //radio (m, en XZ) en el que un nodo del A* se da por alcanzado; en el último nodo cierra el camino. Medido desde el pivote del tanque (queda atrás). Mantenelo menor al radio de AgentAtRestingPosition (2)
+
+    //Orugas (las lee TankMovementAnimation). Mismo modelo y escala que el jugador (Tank.fbx a 0.4253), así que parten de los valores de PlayerSettings
+    [Header("Tracks (animation)")]
+    public float trackSurfaceSpeed = 0.752f;   //m/s que avanza la superficie de cada oruga con los clips a velocidad 1x (proporcional a la escala del modelo)
+    public float trackHalfGauge = 1.694f;      //mitad de la trocha (m): del centro del tanque al eje de cada oruga
+    public float trackDirectionDamping = 0.1f; //suavizado (s) de la dirección de la mezcla de orugas (MoveX/MoveY)
+    public float trackSpeedDamping = 0.05f;    //suavizado (s) de la velocidad de reproducción (MoveSpeed): bajo, para que las orugas no se atrasen respecto del casco al frenar
 }

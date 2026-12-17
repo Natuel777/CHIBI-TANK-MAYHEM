@@ -8,7 +8,7 @@ using UnityEngine;
 //    aunque no haya ninguna acción moviéndolo.
 //  - ChasePlayerBehaviour le pide el camino al A* propio; GoapAgent.FollowPath lo recorre y, en cada frame, llama a Drive()
 //    (gancho MoveAlongPath) en vez de teletransportar el transform con Translate/LookAt.
-public class EnemyTankMovement
+public class EnemyTankMovement : ITankMotionState
 {
     private const float InputHoldTime = 0.15f; //si pasa este tiempo sin que nadie llame a Drive(), el tanque suelta el acelerador
 
@@ -39,6 +39,7 @@ public class EnemyTankMovement
     private float _currentTiltAngle;
     private float _tiltVelocity;
 
+    //Estado de movimiento actual, de solo lectura: lo consume la vista (TankMovementAnimation) para animar las orugas, igual que en PlayerMovement.
     public float CurrentSpeed => _currentSpeed;
     public float CurrentTurnRate => _currentTurnRate;
 

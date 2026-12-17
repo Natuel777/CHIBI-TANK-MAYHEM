@@ -5,6 +5,7 @@ public class CommonCannonBullet : ShooteableObject
     private Vector3 _velocity;
     private const float _Gravity = -9.81f;
     public override float Gravity => _Gravity;
+    private CannonBulletFactory _cannonBulletFactory;
 
     public override void ResetState()
     {
@@ -24,7 +25,12 @@ public class CommonCannonBullet : ShooteableObject
         currentLifetime -= Time.deltaTime;
 
         if(currentLifetime <= 0)
-            CannonBulletFactory.Instance.Return(this);
+        {
+            if(TryResolveBF())
+                _cannonBulletFactory.Return(this);
+
+            else CannonBulletFactory.Instance.Return(this);
+        }
     }
 
     private void OnTriggerEnter(Collider other)
@@ -42,7 +48,17 @@ public class CommonCannonBullet : ShooteableObject
             ps.Initialize();
         } 
         
-        CannonBulletFactory.Instance.Return(this);
+        if(TryResolveBF())
+        {
+            _cannonBulletFactory.Create(BulletType.BoomExplosionTrigger, transform.position, Quaternion.identity);
+            _cannonBulletFactory.Return(this);
+        }
+            
+        else
+        {
+            CannonBulletFactory.Instance.Create(BulletType.BoomExplosionTrigger, transform.position, Quaternion.identity);
+            CannonBulletFactory.Instance.Return(this);
+        }
     }
 
     private void OnCollisionEnter(Collision collision)
@@ -52,7 +68,24 @@ public class CommonCannonBullet : ShooteableObject
             GenericPS ps = _PSFactory.Create(PSType.BoomText, transform.position + Vector3.up, Quaternion.identity);
             ps.Initialize();
         } 
-        
-        CannonBulletFactory.Instance.Return(this);
+
+        if(TryResolveBF())
+        {
+            _cannonBulletFactory.Create(BulletType.BoomExplosionTrigger, transform.position, Quaternion.identity);
+            _cannonBulletFactory.Return(this);
+        }
+            
+        else
+        {
+            CannonBulletFactory.Instance.Create(BulletType.BoomExplosionTrigger, transform.position, Quaternion.identity);
+            CannonBulletFactory.Instance.Return(this);
+        } 
+    }
+
+    private bool TryResolveBF()
+    {
+        if(_cannonBulletFactory != null) return true;
+
+        return ServiceLocator.Instance.TryGet(out _cannonBulletFactory);
     }
 }

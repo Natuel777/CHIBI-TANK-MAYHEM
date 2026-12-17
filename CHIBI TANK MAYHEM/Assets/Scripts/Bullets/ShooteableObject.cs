@@ -5,7 +5,8 @@ public enum BulletType
     CommonCannonBullet,
     CommonTurretBullet,
     CommonChibiSoldierBullet,
-    Mine
+    Mine,
+    BoomExplosionTrigger
 }
 
 public abstract class ShooteableObject : MonoBehaviour, IServiceConsumer
@@ -32,7 +33,10 @@ public abstract class ShooteableObject : MonoBehaviour, IServiceConsumer
         currentLifetime = lifetime;
     }
 
-    public abstract void Shoot(Vector3 direction);
+    public virtual void Shoot(Vector3 direction)
+    {
+        // No-op
+    }
 
     public bool TryResolveService()
     {

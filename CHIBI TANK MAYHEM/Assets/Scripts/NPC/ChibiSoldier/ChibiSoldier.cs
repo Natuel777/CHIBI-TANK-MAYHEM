@@ -6,7 +6,7 @@ public enum ChibiSoldierType
     Heavy,
 }
 
-public abstract class ChibiSoldier : MonoBehaviour, IServiceConsumer
+public abstract class ChibiSoldier : MonoBehaviour, IServiceConsumer, IHealthModelOwner
 {
     [SerializeField] protected NPCSettingsSO settings;
     [SerializeField] protected LayerMask neighborLayerMask;
@@ -24,7 +24,7 @@ public abstract class ChibiSoldier : MonoBehaviour, IServiceConsumer
     #region Behaviours
     public IdleBehaviour idleBehaviour;
     public RunningBehaviour runningBehaviour;
-    public ParticularHealthModel healthModel;
+    public ParticularHealthModel healthModel { get; protected set; }
     public ArmAim armAim;
     public ShootAtPlayerBehaviour shootAtPlayerBehaviour;
     #endregion

@@ -34,3 +34,8 @@ MonoBehaviour:
   suspensionDampingRatio: 1
   fullTurnAngle: 45
   turnInPlaceAngle: 60
+  waypointArrivalRadius: 3
+  trackSurfaceSpeed: 0.752
+  trackHalfGauge: 1.694
+  trackDirectionDamping: 0.1
+  trackSpeedDamping: 0.05
