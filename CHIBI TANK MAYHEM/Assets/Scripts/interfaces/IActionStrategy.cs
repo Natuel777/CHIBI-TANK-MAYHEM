@@ -1,6 +1,7 @@
 using UnityEngine;
 using System;
 
+#region Base Interface
 public interface IActionStrategy
 {
     bool CanPerform {get;}
@@ -8,7 +9,7 @@ public interface IActionStrategy
     bool Failed => false;
 
     // Estas funciones son llamadas por la clase AgentAction. Se les agrega corchetes para hacerlas virtuales
-    void ActionStart() 
+    void ActionStart()
     {
         // No-op
     }
@@ -23,6 +24,7 @@ public interface IActionStrategy
         // No-op
     }
 }
+#endregion
 
 public class IdleStrategy : IActionStrategy
 {

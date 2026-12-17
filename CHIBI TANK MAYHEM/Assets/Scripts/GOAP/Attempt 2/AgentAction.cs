@@ -5,7 +5,8 @@ public enum ActionName
     Relax,
     Wander,
     MoveToRestingPosition,
-    ChasePlayer
+    ChasePlayer,
+    AttackPlayer
 }
 
 public class AgentAction

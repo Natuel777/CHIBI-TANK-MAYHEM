@@ -18,7 +18,6 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
     protected Rigidbody rb;
     protected float timer;
 
-
     #region Goals
     protected AgentGoal lastGoal;
     protected AgentGoal currentGoal;
@@ -318,7 +317,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
     {
         bool followPath = true;
         int pathIndex = 0;
-        transform.LookAt(_path.lookPoints[0]);
+        OnFollowStart(_path.lookPoints[0]);
         float speedPercent = 1;
 
         while(followPath)
@@ -349,9 +348,7 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
                     if(speedPercent < 0.01f) followPath = false;
                 }
                     
-                Quaternion targetRotation = Quaternion.LookRotation(_path.lookPoints[pathIndex] - transform.position);
-                transform.rotation = Quaternion.Lerp(transform.rotation, targetRotation, Time.deltaTime * _turnSpeed);
-                transform.Translate(Vector3.forward * Time.deltaTime * speed * speedPercent, Space.Self);
+                MoveAlongPath(_path.lookPoints[pathIndex], speedPercent);
             }
 
             yield return null;
@@ -359,6 +356,20 @@ public abstract class GoapAgent : MonoBehaviour, IServiceConsumer
 
         _path = null;
         _followCoroutine = null;
+    }
+
+    // Ganchos de FollowPath: las clases hijas pueden cambiar CÓMO se recorre el camino (por ejemplo, un tanque con física)
+    // sin tocar la lógica de nodos y líneas de giro. Por defecto hacen lo de siempre: mirar y trasladar el transform.
+    protected virtual void OnFollowStart(Vector3 firstPoint)
+    {
+        transform.LookAt(firstPoint);
+    }
+
+    protected virtual void MoveAlongPath(Vector3 lookPoint, float speedPercent)
+    {
+        Quaternion targetRotation = Quaternion.LookRotation(lookPoint - transform.position);
+        transform.rotation = Quaternion.Lerp(transform.rotation, targetRotation, Time.deltaTime * _turnSpeed);
+        transform.Translate(Vector3.forward * Time.deltaTime * speed * speedPercent, Space.Self);
     }
 
     #if UNITY_EDITOR
