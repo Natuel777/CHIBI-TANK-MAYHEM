@@ -12,12 +12,14 @@ namespace GameOptions
         public SettingsManager(ISettingsStorage storage)
         {
             _storage = storage;
+            // Si el storage es null, crea default settings y lo guarda en Current
             Current = _storage?.Load() ?? GameSettings.CreateDefault();
         }
 
+        // Método que obtiene por parametro una nueva configuración de settings
         public void Apply(GameSettings settings)
         {
-            // Crea un clon de GameSettings para no modificar el original en runtime
+            // Crea un clon de GameSettings modificado para no modificar el original en runtime
             Current = settings.Clone();
 
             // Guarda la configuración modificada

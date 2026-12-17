@@ -10,6 +10,11 @@ public class InputReader : MonoBehaviour
     public event Action<Vector2> Aim;
     public event Action OnGamePaused;
 
+    // Con el juego congelado (pausa o derrota, timeScale 0) los controles de juego no se aplican: un clic sobre
+    // un botón del menú de pausa también dispara ShootCannon, y el mouse haría girar la cámara detrás del menú.
+    // Move no se filtra: el tanque es físico y no se mueve con el tiempo detenido, y así no se pierde soltar una tecla.
+    private static bool IsGameFrozen => Time.timeScale == 0f;
+
     private void Awake()
     {
         ServiceLocator.Instance.Register<InputReader>(this);
@@ -27,18 +32,18 @@ public class InputReader : MonoBehaviour
 
     public void OnAim(InputAction.CallbackContext ctx)
     {
-        Aim?.Invoke(ctx.ReadValue<Vector2>());
+        Aim?.Invoke(IsGameFrozen ? Vector2.zero : ctx.ReadValue<Vector2>());
     }
 
     public void OnShootCannon(InputAction.CallbackContext ctx)
     {
-        if(ctx.performed)
+        if(ctx.performed && !IsGameFrozen)
             ShootCannon?.Invoke();
     }
 
     public void OnDeployMine(InputAction.CallbackContext ctx)
     {
-        if(ctx.performed)
+        if(ctx.performed && !IsGameFrozen)
             DeployMine?.Invoke();
     }
 
@@ -50,7 +55,7 @@ public class InputReader : MonoBehaviour
 
     public void OnShootGun(InputAction.CallbackContext ctx)
     {
-        if(ctx.started)
+        if(ctx.started && !IsGameFrozen)
             ShootGun?.Invoke(true);
 
         else if(ctx.canceled)

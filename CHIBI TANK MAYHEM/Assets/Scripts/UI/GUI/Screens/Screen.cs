@@ -4,7 +4,8 @@ public enum ScreenName
 {
     None,
     Store,
-    Settings
+    Settings,
+    LevelSelector
 }
 
 public class Screen : MonoBehaviour, IScreen

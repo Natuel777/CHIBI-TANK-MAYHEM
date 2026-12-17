@@ -1,10 +1,7 @@
 using UnityEngine;
-using UnityEngine.SceneManagement; 
 
 public class MainMenuScreen : Screen
 {
-    public void StartGame() {SceneManager.LoadScene("SandBox");}
-
     private void Start()
     {
         ScreenManager.Instance.ActiveScreen(this);
@@ -20,11 +17,21 @@ public class MainMenuScreen : Screen
 
     public void LoadStore()
     {
+        LoadSelectedScreen(ScreenName.Store);
+    }
+
+    public void LoadLevelSelector()
+    {
+        LoadSelectedScreen(ScreenName.LevelSelector);
+    }
+
+    private void LoadSelectedScreen(ScreenName name)
+    {
         if(otherScreens.Length <= 0) return;
 
         foreach(var screen in otherScreens)
         {
-            if(screen.Name == ScreenName.Store)
+            if(screen.Name == name)
             {
                 ScreenManager.Instance.ActiveScreen(screen);
                 return;

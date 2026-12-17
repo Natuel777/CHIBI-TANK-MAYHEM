@@ -10,6 +10,7 @@ public class FreeLookCamera
     private readonly float _maxPitch;
     private readonly float _distance;
     private readonly float _pivotHeightOffset;
+    private float _sensitivityMultiplier = 1f; // Opción "sensibilidad" del menú: 1 = el valor base de PlayerSettingsSO
     private float _yaw;
     private float _pitch;
     private Vector2 _lookInput;
@@ -36,6 +37,11 @@ public class FreeLookCamera
         inputReader.Aim += SetLookInput;
     }
 
+    public void SetSensitivityMultiplier(float multiplier)
+    {
+        _sensitivityMultiplier = multiplier;
+    }
+
     private void SetLookInput(Vector2 delta)
     {
         _lookInput = delta;
@@ -44,9 +50,9 @@ public class FreeLookCamera
     public void ArtificialUpdate()
     {
         //Actualizamos la rotación objetivo en el eje Y (yaw)
-        _yaw += _lookInput.x * _sensitivityX;
+        _yaw += _lookInput.x * _sensitivityX * _sensitivityMultiplier;
         //Actualizamos la rotación objetivo en el eje X (pitch) y la limitamos entre minPitch y maxPitch
-        _pitch -= _lookInput.y * _sensitivityY;
+        _pitch -= _lookInput.y * _sensitivityY * _sensitivityMultiplier;
         _pitch = Mathf.Clamp(_pitch, _minPitch, _maxPitch);
         //Calculamos la rotación de la cámara en quaterniones a partir de los ángulos de yaw y pitch
         Quaternion orbitRotation = Quaternion.Euler(_pitch, _yaw, 0f);

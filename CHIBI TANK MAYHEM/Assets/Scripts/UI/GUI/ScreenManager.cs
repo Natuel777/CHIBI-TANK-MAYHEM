@@ -10,7 +10,8 @@ public class ScreenManager : MonoBehaviour
 
     private void Awake()
     {
-        if(Instance != null && Instance != this)
+        // Un ScreenManager por escena: al cambiar de escena el de la anterior puede seguir vivo acá y no cuenta como repetido
+        if(Instance != null && Instance != this && Instance.gameObject.scene == gameObject.scene)
             Destroy(this.gameObject);
         
         else Instance = this;

@@ -36,4 +36,26 @@ public static class PlayerEvents
 	#region NPCs
 	public static Action OnAnyStateChanged;
 	#endregion
+
+	// Son Action estáticos: al cambiar de escena conservan los suscriptores de la partida anterior
+	// (TankHealthModel, PlayerHealthBar, LevelTimer, GameManager...) y la próxima partida los arrastraría.
+	// Se limpian al salir del nivel hacia el menú.
+	public static void ClearAll()
+	{
+		PlayerTankDeath = null;
+		PlayerTankBodyTakesDamage = null;
+		PlayerTankHeadTakesDamage = null;
+		PlayerTankTurretTakesDamage = null;
+		PlayerTankTrailLFTTakesDamage = null;
+		PlayerTankTrailRGTTakesDamage = null;
+		PlayerTankTurretDestroyed = null;
+		PlayerTankTrailLFTDestroyed = null;
+		PlayerTankTrailRGTDestroyed = null;
+		PlayerTankBodyHeals = null;
+		PlayerTankHeadHeals = null;
+		PlayerTankTurretHeals = null;
+		PlayerTankTrailLFTHeals = null;
+		PlayerTankTrailRGTHeals = null;
+		OnAnyStateChanged = null;
+	}
 }

@@ -19,7 +19,7 @@ public class UIManager : MonoBehaviour, IServiceConsumer
 
     [Header("UI Components")]
     [SerializeField] private Image _turretCrosshairImage;
-    [SerializeField] private Image _pausePanel;
+    [SerializeField] private PauseScreen _pauseScreen;
 
     private void Awake()
     {
@@ -68,8 +68,8 @@ public class UIManager : MonoBehaviour, IServiceConsumer
 
     private void ShowPausePanel()
     {
-        if(!_pausePanel.gameObject.activeSelf)
-            _pausePanel.gameObject.SetActive(true);
+        // PauseScreen se abre por el ScreenManager y ignora el pedido si la pausa ya está abierta
+        _pauseScreen.Open();
     }
 
     public bool TryResolveService()
