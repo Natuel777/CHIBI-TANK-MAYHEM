@@ -36,4 +36,18 @@ public class ParticularHealthModel : IDamageable
         if(_currentHealth > _maxHealth)
             _currentHealth = _maxHealth;
     }
+
+    public void ResetHealth()
+    {
+        _currentHealth = _maxHealth;
+    }
+
+    //Cambia la vida máxima (ej. un valor de Remote Config que llega después de crear el modelo). Conserva la proporción
+    //de vida actual: con la vida llena queda llena con el nuevo máximo, y un modelo muerto sigue muerto.
+    public void SetMaxHealth(float maxHealth)
+    {
+        float ratio = _maxHealth > 0f ? _currentHealth / _maxHealth : 1f;
+        _maxHealth = maxHealth;
+        _currentHealth = maxHealth * ratio;
+    }
 }

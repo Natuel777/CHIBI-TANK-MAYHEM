@@ -41,6 +41,7 @@ public class Player : MonoBehaviour, IPlayer
     public bool MovementCanceledOnCollisionForward => _movementCanceledOnCollisionForward;
     public bool MovementCanceledOnCollisionBack => _movementCanceledOnCollisionBack;
     public bool PlayerIsDead => _playerIsDead;
+    public PlayerSettingsSO Settings => _playerSettings;
     #endregion
   
     #region Initialization
@@ -52,7 +53,7 @@ public class Player : MonoBehaviour, IPlayer
                                             _meshTransform,
                                             _suspensionPoints,
                                             rb,
-                                            _playerSettings.maxSpeed,
+                                            GameConfig.PlayerMaxSpeed,
                                             _playerSettings.acceleration,
                                             _playerSettings.deceleration,
                                             _playerSettings.maxTurnRate,
@@ -66,7 +67,7 @@ public class Player : MonoBehaviour, IPlayer
                                             _playerSettings.maxDepenetrationVelocitym,
                                             _groundMask,
                                             _playerSettings.centerOfMassOffset);
-        playerShoot = new PlayerShoot(_cannonMuzzleTransform, _playerSettings.cannonCooldown);
+        playerShoot = new PlayerShoot(_cannonMuzzleTransform, GameConfig.PlayerCannonCooldown);
         playerAim = new PlayerAim(_tankHeadTransform,
                                 _playerSettings.aimRotationSpeed,
                                 Camera.main, _cannonMuzzleTransform,
@@ -100,6 +101,9 @@ public class Player : MonoBehaviour, IPlayer
         if(TryGetComponent(out IMesh _tankMesh))
             _tankMesh.Initialize();
 
+        //Skin comprada y equipada en la tienda (SaveService). Sin skin equipada no hace nada.
+        ShopEffects.ApplySkin(transform);
+
         //Los tanques sin esqueleto animado dejan _animator vacío: sin Animator no hay vista que crear.
         if(_animator != null)
             tankMovementAnimation = new TankMovementAnimation(_animator,
@@ -108,15 +112,29 @@ public class Player : MonoBehaviour, IPlayer
                                                             _playerSettings.trackHalfGauge,
                                                             _playerSettings._directionDamping,
                                                             _playerSettings._speedDamping);
+
+        //El fetch de Remote Config es asíncrono: acá se construye el modelo con lo que haya en GameConfig en este momento
+        //(respaldo o valores ya cargados) y, si los del servidor llegan después, ApplyRemoteConfig los actualiza.
+        GameConfig.Applied += ApplyRemoteConfig;
+    }
+
+    private void ApplyRemoteConfig()
+    {
+        playerMovement.SetMaxSpeed(GameConfig.PlayerMaxSpeed);
+        playerShoot.SetShootCooldown(GameConfig.PlayerCannonCooldown);
     }
 
     private void Start()
     {
-        healthModel = new TankHealthModel(_playerSettings.bodyMaxHealth,
-                                            _playerSettings.headMaxHealth,
-                                            _playerSettings.turretMaxHealth,
-                                            _playerSettings.trailLFTMaxHealth,
-                                            _playerSettings.trailRGTMaxHealth);
+        //Power-up "Reinforced Armor" de la tienda: multiplica la vida máxima de todas las partes (x1 si no está comprado).
+        float armor = ShopEffects.HealthMultiplier;
+        healthModel = new TankHealthModel(_playerSettings.bodyMaxHealth * armor,
+                                            _playerSettings.headMaxHealth * armor,
+                                            _playerSettings.turretMaxHealth * armor,
+                                            _playerSettings.trailLFTMaxHealth * armor,
+                                            _playerSettings.trailRGTMaxHealth * armor);
+        PlayerEvents.PlayerTankDeath += OnPlayerDeath;
+
         var inputReader = GetComponent<InputReader>();
         playerMovement.Initialize(inputReader);
         playerShoot.Initialize(inputReader);
@@ -129,6 +147,9 @@ public class Player : MonoBehaviour, IPlayer
 
     private void Update()
     {
+        //Tras la muerte el tanque queda inerte: ni apunta, ni dispara, ni se anima.
+        if(_playerIsDead) return;
+
         playerAim.ArtificialUpdate();
         playerTurretAim?.ArtificialUpdate(playerAim.AimTargetPoint);
         playerTurretShoot.ArtificialUpdate(playerAim.AimTargetPoint);
@@ -139,7 +160,29 @@ public class Player : MonoBehaviour, IPlayer
 
     private void FixedUpdate()
     {
+        if(_playerIsDead) return;
+
         playerMovement.ArtificialFixedUpdate();
+    }
+
+    private void OnDestroy()
+    {
+        //PlayerEvents es estático: sin esto, la próxima partida llamaría a un Player ya destruido.
+        PlayerEvents.PlayerTankDeath -= OnPlayerDeath;
+        GameConfig.Applied -= ApplyRemoteConfig;
+    }
+
+    private void OnPlayerDeath()
+    {
+        SetPlayerDead(true);
+
+        //Se ocultan los hijos (carrocería y suspensión) y se apaga el collider propio, pero no se desactiva el GameObject raíz:
+        //ahí viven el PlayerInput y el InputReader, y apagarlos cortaría la entrada, incluidos los botones de la pantalla de derrota.
+        foreach(Transform child in transform)
+            child.gameObject.SetActive(false);
+
+        if(TryGetComponent(out Collider rootCollider))
+            rootCollider.enabled = false;
     }
 
     private void OnCollisionStay(Collision other) 

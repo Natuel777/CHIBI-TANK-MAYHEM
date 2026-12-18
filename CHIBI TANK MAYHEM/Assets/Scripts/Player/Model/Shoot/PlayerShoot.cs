@@ -7,7 +7,7 @@ public class PlayerShoot : IShootable, IInputInitialize, IServiceConsumer
     private BulletType _currentBulletType = BulletType.CommonCannonBullet;
     private CannonBulletFactory _cannonBulletFactory;
     private float _timer = 0f;
-    private readonly float _shootCooldown;
+    private float _shootCooldown;
     private bool _canShoot = true;
     private MobileInputUIManager _mobileInputUIManager;
 
@@ -16,6 +16,9 @@ public class PlayerShoot : IShootable, IInputInitialize, IServiceConsumer
         _cannonTransform = cannonTransform;
         _shootCooldown = shootCooldown;
     }
+
+    //Remote Config: el cooldown puede llegar después de construir el modelo (el fetch es asíncrono).
+    public void SetShootCooldown(float shootCooldown) => _shootCooldown = shootCooldown;
 
     public void Initialize(InputReader inputReader)
     {
@@ -64,6 +67,7 @@ public class PlayerShoot : IShootable, IInputInitialize, IServiceConsumer
         } 
 
         ShooteableObject bullet = _cannonBulletFactory.Create(_currentBulletType, _cannonTransform.position, _cannonTransform.rotation);
+        bullet.SetFiredByPlayer(true);
         bullet.Shoot(_cannonTransform.up);
         _canShoot = false;
         _timer = _shootCooldown;

@@ -51,7 +51,7 @@ public class LevelTimer : IServiceConsumer
     {
         _winScreen.color = _defeatColor;
         SetScreenVisible(true);
-        _victoryText.text = "DEFEAT";
+        _victoryText.text = GameConfig.DefeatText;
         _matchFinished = true;
     }
 
@@ -59,8 +59,11 @@ public class LevelTimer : IServiceConsumer
     {
         _winScreen.color = _victoryColor;
         SetScreenVisible(true);
-        _victoryText.text = "VICTORY";
+        _victoryText.text = $"{GameConfig.VictoryText}\n<size=40%>+{ShopCatalog.VictoryReward} coins</size>";
         _matchFinished = true;
+
+        //Recompensa por ganar el nivel: se suma a las monedas y se guarda (archivo local + Cloud Save).
+        _ = SaveService.AddCurrencyAsync(ShopCatalog.VictoryReward);
     }
 
     private void SetScreenVisible(bool visible)

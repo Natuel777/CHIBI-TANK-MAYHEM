@@ -127,7 +127,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CommonCannonBullet
   speed: 100
-  initialDamage: 100
+  initialDamage: 50
   lifetime: 31.82
   bulletType: 0
 --- !u!54 &7781615398585770667

@@ -42,23 +42,16 @@ public class CommonCannonBullet : ShooteableObject
             commonChibiSoldier.healthModel?.TakeDamage(initialDamage);
         }
 
+        if(FiredByPlayer && other.GetComponentInParent<GoapAgent>() is GoapAgent agent)
+            agent.healthModel?.TakeDamage(initialDamage);
+
         if(TryResolveService())
         {
             GenericPS ps = _PSFactory.Create(PSType.BoomText, transform.position + Vector3.up, Quaternion.identity);
             ps.Initialize();
         } 
         
-        if(TryResolveBF())
-        {
-            _cannonBulletFactory.Create(BulletType.BoomExplosionTrigger, transform.position, Quaternion.identity);
-            _cannonBulletFactory.Return(this);
-        }
-            
-        else
-        {
-            CannonBulletFactory.Instance.Create(BulletType.BoomExplosionTrigger, transform.position, Quaternion.identity);
-            CannonBulletFactory.Instance.Return(this);
-        }
+        Explode();
     }
 
     private void OnCollisionEnter(Collision collision)
@@ -69,17 +62,15 @@ public class CommonCannonBullet : ShooteableObject
             ps.Initialize();
         } 
 
-        if(TryResolveBF())
-        {
-            _cannonBulletFactory.Create(BulletType.BoomExplosionTrigger, transform.position, Quaternion.identity);
-            _cannonBulletFactory.Return(this);
-        }
-            
-        else
-        {
-            CannonBulletFactory.Instance.Create(BulletType.BoomExplosionTrigger, transform.position, Quaternion.identity);
-            CannonBulletFactory.Instance.Return(this);
-        } 
+        Explode();
+    }
+
+    private void Explode()
+    {
+        CannonBulletFactory factory = TryResolveBF() ? _cannonBulletFactory : CannonBulletFactory.Instance;
+        ShooteableObject explosion = factory.Create(BulletType.BoomExplosionTrigger, transform.position, Quaternion.identity);
+        explosion.SetFiredByPlayer(FiredByPlayer);
+        factory.Return(this);
     }
 
     private bool TryResolveBF()

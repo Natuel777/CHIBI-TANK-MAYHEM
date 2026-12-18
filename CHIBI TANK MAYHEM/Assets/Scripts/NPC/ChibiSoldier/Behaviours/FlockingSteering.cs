@@ -5,7 +5,7 @@ public class FlockingSteering
     private readonly Transform _transform;
     private readonly LayerMask _neighborLayerMask;
     private readonly float _neighborDetectionRadius;
-    private readonly float _speed;
+    private float _speed;
     private readonly float _rotationSpeed;
     private Vector3 _separationForce;
 
@@ -18,6 +18,9 @@ public class FlockingSteering
         _speed = speed;
         _rotationSpeed = rotationSpeed;
     }
+
+    //Remote Config: la velocidad puede llegar después de construir el comportamiento (el fetch es asíncrono).
+    public void SetSpeed(float speed) => _speed = speed;
 
     //Separación + alineación + cohesión con los vecinos detectados este frame. Vector3.zero si no
     //hay ninguno. Quien llama decide qué hacer con esta fuerza (combinarla con una dirección hacia

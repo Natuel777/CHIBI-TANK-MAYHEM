@@ -41,6 +41,9 @@ public class AttackPlayerBehaviour : IActionStrategy
         return this;
     }
 
+    //Remote Config: el cooldown puede llegar después de armar la acción (el fetch es asíncrono).
+    public void SetShootCooldown(float shootCooldown) => _shootCannon?.SetShootCooldown(shootCooldown);
+
     public void ActionStart()
     {
         _aim.Active(true);

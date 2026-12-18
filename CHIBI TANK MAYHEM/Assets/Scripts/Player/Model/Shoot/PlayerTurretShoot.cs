@@ -150,6 +150,7 @@ public class PlayerTurretShoot : IInputInitialize, IShootable, IServiceConsumer
     public void Shoot()
     {
         ShooteableObject bullet = _turretBulletFactory.Create(_currentBulletType, _turretMuzzleTransform.position, _turretMuzzleTransform.rotation);
+        bullet.SetFiredByPlayer(true);
         bullet.Shoot(_turretMuzzleTransform.up);
     }
 
@@ -220,6 +221,7 @@ public class PlayerTurretShoot : IInputInitialize, IShootable, IServiceConsumer
             if(!_secondaryTurretsAbleToShoot.Contains(i++)) continue;
 
             ShooteableObject bullet = _turretBulletFactory.Create(_currentBulletType, muzzle.position, muzzle.rotation);
+            bullet.SetFiredByPlayer(true);
             bullet.Shoot(muzzle.up);
         }
     }

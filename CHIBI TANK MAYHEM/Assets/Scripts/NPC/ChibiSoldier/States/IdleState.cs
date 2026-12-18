@@ -7,7 +7,12 @@ public class IdleState : IState
         _parent = soldier;
     }
 
-    public void Enter() {_parent.idleBehaviour.Active(true);}
+    public void Enter() 
+    {
+        _parent.idleBehaviour.Active(true);
+        _parent.soldierAnimation?.PlayIdle();
+    }
+
 	public void Update() 
     {
         _parent.idleBehaviour.ArtificialUpdate();

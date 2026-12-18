@@ -68,5 +68,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoomExplosionTrigger
   speed: 0
   initialDamage: 0
-  lifetime: 0
+  lifetime: 0.2
   bulletType: 4

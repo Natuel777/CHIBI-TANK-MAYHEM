@@ -7,7 +7,7 @@ public class FiniteStateMachine
     	currentState?.Exit();
     	currentState = newState;
     	currentState?.Enter();
-		PlayerEvents.OnAnyStateChanged.Invoke();
+		PlayerEvents.OnAnyStateChanged?.Invoke(); //Es null si nadie escucha (ej. ArmAim desactivado o tras ClearAll)
     }
 
 	public void UpdateState() => currentState.Update();

@@ -126,6 +126,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CommonTurretBullet
   speed: 40
-  initialDamage: 2
+  initialDamage: 1
   lifetime: 4
   bulletType: 2

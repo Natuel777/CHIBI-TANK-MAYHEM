@@ -2809,6 +2809,8 @@ MonoBehaviour:
   _unwalkeableMasks:
     serializedVersion: 2
     m_Bits: 512
+  _maxAgentRadius: 6
+  _gizmoAgentRadius: 0
   _walkableRegions:
   - terrainMask:
       serializedVersion: 2

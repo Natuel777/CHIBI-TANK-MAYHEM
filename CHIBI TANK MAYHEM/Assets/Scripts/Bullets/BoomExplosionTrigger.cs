@@ -38,7 +38,7 @@ public class BoomExplosionTrigger : ShooteableObject
 
         if(sqrDistance <= halfRadius)
         {
-            if(other.TryGetComponent<GoapAgent>(out GoapAgent agent))
+            if(FiredByPlayer && other.TryGetComponent<GoapAgent>(out GoapAgent agent))
                 agent.healthModel?.TakeDamage(80f);
             
             if(other.TryGetComponent<IHealthModelOwner>(out IHealthModelOwner npc))
@@ -47,7 +47,7 @@ public class BoomExplosionTrigger : ShooteableObject
 
         else
         {
-            if(other.TryGetComponent<GoapAgent>(out GoapAgent agent))
+            if(FiredByPlayer && other.TryGetComponent<GoapAgent>(out GoapAgent agent))
                 agent.healthModel?.TakeDamage(30f);
             
             if(other.TryGetComponent<IHealthModelOwner>(out IHealthModelOwner npc))

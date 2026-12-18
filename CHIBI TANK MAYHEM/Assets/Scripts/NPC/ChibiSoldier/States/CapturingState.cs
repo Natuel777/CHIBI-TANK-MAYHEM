@@ -24,12 +24,13 @@ public class CapturingState : IState, IServiceConsumer
         }
 
         _parent.shootAtPlayerBehaviour.Active(true);
+        _parent.soldierAnimation?.PlayIdle();
     }
 
 	public void Update()
     {
         _parent.shootAtPlayerBehaviour.ArtificialUpdate();
-        _parent.armAim.ArtificialUpdate();
+        //_parent.armAim.ArtificialUpdate(); //ArmAim desactivado
     }
 
 	public void Exit()

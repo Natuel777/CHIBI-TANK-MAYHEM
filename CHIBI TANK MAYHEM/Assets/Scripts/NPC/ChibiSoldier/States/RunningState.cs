@@ -10,6 +10,7 @@ public class RunningState : IState
     public void Enter() 
     {
         _parent.runningBehaviour.Active(true);
+        _parent.soldierAnimation?.PlayRun();
     }
     
 	public void Update()

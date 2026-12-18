@@ -25,18 +25,30 @@ public class EnemyFlatTank : GoapAgent
     private IGameManager _gameManager;
     private EnemyTankMovement _movement;
     private TankMovementAnimation _trackAnimation;
+    private AttackPlayerBehaviour _attackBehaviour;
 
     protected override void Awake() 
     {
         base.Awake();
-        healthModel = new ParticularHealthModel(_data.health, FlatTankDeathSequence);  
+        healthModel = new ParticularHealthModel(GameConfig.EnemyTankHealth, FlatTankDeathSequence);
+
+        //El fetch de Remote Config es asíncrono: si los valores del servidor llegan después de este Awake, ApplyRemoteConfig los actualiza.
+        GameConfig.Applied += ApplyRemoteConfig;
     }
+
+    private void ApplyRemoteConfig()
+    {
+        healthModel?.SetMaxHealth(GameConfig.EnemyTankHealth);
+        _attackBehaviour?.SetShootCooldown(GameConfig.EnemyTankShootCooldown);
+    }
+
+    private void OnDestroy() => GameConfig.Applied -= ApplyRemoteConfig;
 
     protected override void SetUpBeliefs()
     {
         base.SetUpBeliefs();
-        factory.AddBelief(Beliefs.AgentIsHealthy, () => _data.health >= 50);
-        factory.AddBelief(Beliefs.AgentLowHealth, () => _data.health < 30);
+        factory.AddBelief(Beliefs.AgentIsHealthy, () => GameConfig.EnemyTankHealth >= 50);
+        factory.AddBelief(Beliefs.AgentLowHealth, () => GameConfig.EnemyTankHealth < 30);
         factory.AddBelief(Beliefs.PlayerIsDead, IsPlayerDead);
     }
 
@@ -59,7 +71,7 @@ public class EnemyFlatTank : GoapAgent
                             .AddEffect(beliefs[Beliefs.PlayerInAttackRange])
                             .Build());
         actions.Add(new AgentAction.Builder(ActionName.AttackPlayer)
-                            .WithStrategy(new AttackPlayerBehaviour(attackSensor, 
+                            .WithStrategy(_attackBehaviour = new AttackPlayerBehaviour(attackSensor, 
                                             () => beliefs[Beliefs.PlayerInAttackRange].Location,
                                             _cannonMuzzle)
                                             .SetAimBehaviourVariables(_headTransform,
@@ -67,7 +79,7 @@ public class EnemyFlatTank : GoapAgent
                                                                     _data.aimRotationSpeed, 
                                                                     _data.minPitch, 
                                                                     _data.aimTolerance)
-                                            .SetShootCannonBehaviourVariables(_data.shootCooldown))
+                                            .SetShootCannonBehaviourVariables(GameConfig.EnemyTankShootCooldown))
                             .WithPreconditions(new HashSet<AgentBeliefs> {beliefs[Beliefs.PlayerInAttackRange]})
                             .AddEffect(beliefs[Beliefs.PlayerIsDead])
                             .Build());
@@ -117,6 +129,7 @@ public class EnemyFlatTank : GoapAgent
 
     private void FlatTankDeathSequence()
     {
-        
+        //Despawn: al desactivarse, GoapAgent.OnDisable cancela el camino pendiente y desuscribe el sensor, y dejan de correr Update y las corrutinas.
+        gameObject.SetActive(false);
     }
 }

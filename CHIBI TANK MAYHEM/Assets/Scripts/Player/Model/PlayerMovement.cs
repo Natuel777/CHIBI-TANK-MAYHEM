@@ -100,6 +100,9 @@ public class PlayerMovement : IInputInitialize, IServiceConsumer, ITankMotionSta
         _rb.constraints = RigidbodyConstraints.None;
     }
 
+    //Remote Config: la velocidad máxima puede llegar después de construir el modelo (el fetch es asíncrono).
+    public void SetMaxSpeed(float maxSpeed) => _maxSpeed = maxSpeed;
+
     public void Initialize(InputReader inputReader)
     {
         inputReader.Move += SetMoveInput;

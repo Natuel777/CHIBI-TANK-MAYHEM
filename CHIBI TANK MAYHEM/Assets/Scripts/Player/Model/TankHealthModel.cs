@@ -1,6 +1,5 @@
 using UnityEngine;
 using System;
-using System.Collections.Generic;
 
 public class TankHealthModel : IServiceConsumer
 {
@@ -12,7 +11,6 @@ public class TankHealthModel : IServiceConsumer
     public ParticularHealthModel trailRGTHealth;
     #endregion
 
-    private List<ParticularHealthModel> _healthModels = new List<ParticularHealthModel>();
     private bool _isDead = false;
     private IGameManager _gameManager;
 
@@ -40,22 +38,13 @@ public class TankHealthModel : IServiceConsumer
         PlayerEvents.PlayerTankTrailLFTHeals += trailLFTHealth.Heal;
         PlayerEvents.PlayerTankTrailRGTHeals += trailRGTHealth.Heal;
         #endregion
-
-        _healthModels.Add(bodyHealth);
-        _healthModels.Add(headHealth);
-        _healthModels.Add(turretHealth);
-        _healthModels.Add(trailLFTHealth);
-        _healthModels.Add(trailRGTHealth);
     }
 
     public void ArtificialUpdate()
     {
         if(_isDead) return;
 
-        foreach(ParticularHealthModel item in _healthModels)
-        {
-            if(item.CurrentHealth > 0) return;
-        }
+        if(bodyHealth.CurrentHealth > 0 && headHealth.CurrentHealth > 0) return;
 
         _isDead = true;
         PlayerEvents.PlayerTankDeath.Invoke();

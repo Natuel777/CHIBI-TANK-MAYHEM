@@ -57,8 +57,13 @@ public class UIManager : MonoBehaviour, IServiceConsumer
         if(turretCrosshairUI != null && player.playerTurretAim != null)
             turretCrosshairUI.Initialize(player, player.playerTurretAim);
 
-        healthBar.Initialize(_playerSettings.bodyMaxHealth, _playerSettings.headMaxHealth, _playerSettings.turretMaxHealth,
-                            _playerSettings.trailLFTMaxHealth, _playerSettings.trailRGTMaxHealth);
+        //Los máximos salen de los settings del tanque que se juega (los mismos con los que Player arma su TankHealthModel) y no de un SO propio
+        //del HUD: si difieren, la barra se vacía antes de que el tanque muera.
+        PlayerSettingsSO tankSettings = player.Settings;
+        //Los máximos incluyen el power-up "Reinforced Armor" de la tienda, igual que el TankHealthModel de Player.
+        float armor = ShopEffects.HealthMultiplier;
+        healthBar.Initialize(tankSettings.bodyMaxHealth * armor, tankSettings.headMaxHealth * armor, tankSettings.turretMaxHealth * armor,
+                            tankSettings.trailLFTMaxHealth * armor, tankSettings.trailRGTMaxHealth * armor);
     }
 
     private void Update()

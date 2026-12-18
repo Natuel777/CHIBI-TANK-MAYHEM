@@ -10,21 +10,27 @@ public class ShootAtPlayerBehaviour : IBehaviours, IServiceConsumer
     private BulletType _currentBulletType = BulletType.CommonChibiSoldierBullet;
     private FlockingSteering _flocking;
     private TurretBulletFactory _turretBulletFactory;
-    private ArmAim _armAim;
+    //private ArmAim _armAim; //ArmAim desactivado
+
+    //Se dispara cada vez que el soldado suelta una bala (la usa la vista para reproducir la animación de disparo).
+    public event System.Action OnShot;
 
     public ShootAtPlayerBehaviour(float initialShootInterval, Transform gunMuzzleTransform,
                                 Transform t, LayerMask neighborLayerMask, float neighborDetectionRadius, 
-                                float speed, float rotationSpeed, ArmAim armAim)
+                                float speed, float rotationSpeed)
+                                //float speed, float rotationSpeed, ArmAim armAim) //ArmAim desactivado
     {
         _initialShootInterval = initialShootInterval;
         _shootInterval = initialShootInterval;
         _gunMuzzleTransform = gunMuzzleTransform;
         _transform = t;
         _flocking = new FlockingSteering(t, neighborLayerMask, neighborDetectionRadius, speed, rotationSpeed);
-        _armAim = armAim;
+        //_armAim = armAim; //ArmAim desactivado
     }
 
     public void Active(bool value) {_active = value;}
+
+    public void SetSpeed(float speed) => _flocking.SetSpeed(speed);
 
     public void ArtificialUpdate()
     {
@@ -35,7 +41,7 @@ public class ShootAtPlayerBehaviour : IBehaviours, IServiceConsumer
             if(TargetSelection.target == null) TargetSelection.ChooseTarget();
 
             _target = TargetSelection.target;
-            _armAim.SetTarget(_target);
+            //_armAim.SetTarget(_target); //ArmAim desactivado
             TargetSelection.ClearTarget();
         } 
         
@@ -67,11 +73,18 @@ public class ShootAtPlayerBehaviour : IBehaviours, IServiceConsumer
             return;
         }
 
+        //El muzzle cuelga de un hueso del modelo (Fist.R_end) que se mueve con la animación: su forward
+        //cambia en cada frame y la bala salía torcida. Por eso el muzzle sólo da el punto de salida y la
+        //dirección va desde ahí hacia el target (el mismo que antes usaba ArmAim para el pitch).
+        Vector3 shootDirection = _target.position - _gunMuzzleTransform.position;
+        shootDirection = shootDirection.sqrMagnitude > 0.0001f ? shootDirection.normalized : _transform.forward;
+
         ShooteableObject bullet = _turretBulletFactory.Create(_currentBulletType, 
                                                                     _gunMuzzleTransform.position, 
-                                                                    _gunMuzzleTransform.rotation);
-        bullet.Shoot(_gunMuzzleTransform.forward);
+                                                                    Quaternion.LookRotation(shootDirection));
+        bullet.Shoot(shootDirection);
         _shootInterval = _initialShootInterval;
+        OnShot?.Invoke();
     }
 
     public bool TryResolveService()

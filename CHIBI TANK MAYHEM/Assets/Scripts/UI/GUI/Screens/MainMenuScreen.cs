@@ -5,6 +5,9 @@ public class MainMenuScreen : Screen
     private void Start()
     {
         ScreenManager.Instance.ActiveScreen(this);
+
+        //Adelanta el login a Unity Cloud y la carga del guardado (monedas e ítems) para que estén listos al abrir la tienda o al jugar.
+        _ = SaveService.EnsureLoadedAsync();
     }
 
     public void LoadSettings()

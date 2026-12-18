@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2c73ca89a9841c44c89907d8116ae380, type: 3}
   m_Name: FlatTankSettingSO
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSettingsSO
-  bodyMaxHealth: 100
-  headMaxHealth: 100
+  bodyMaxHealth: 500
+  headMaxHealth: 400
   turretMaxHealth: 100
-  trailLFTMaxHealth: 100
-  trailRGTMaxHealth: 100
+  trailLFTMaxHealth: 250
+  trailRGTMaxHealth: 250
   maxSpeed: 8
   acceleration: 12
   deceleration: 18
@@ -35,6 +35,7 @@ MonoBehaviour:
   aimRotationSpeed: 10
   minTankHeadPitch: -5
   maxTankHeadPitch: 10
+  cannonCooldown: 2
   turretRotationSpeed: 20
   minTurretPitch: -20
   maxTurretPitch: 20
@@ -54,3 +55,7 @@ MonoBehaviour:
   orbitMaxPitch: 60
   orbitDistance: 10
   orbitPivotHeightOffset: 2.08
+  _directionDamping: 0.1
+  _speedDamping: 0.05
+  trackSurfaceSpeed: 0.752
+  trackHalfGauge: 1.694

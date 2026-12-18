@@ -11,6 +11,7 @@ public abstract class ChibiSoldier : MonoBehaviour, IServiceConsumer, IHealthMod
     [SerializeField] protected NPCSettingsSO settings;
     [SerializeField] protected LayerMask neighborLayerMask;
     [SerializeField] protected Transform gunMuzzleTransform, shoulderTransform;
+    [SerializeField] protected Animator animator;
     [SerializeField] protected ChibiSoldierType type;
     protected FiniteStateMachine stateMachine;
     protected ChibiSoldierFactory chibiSoldierFactory;
@@ -25,7 +26,11 @@ public abstract class ChibiSoldier : MonoBehaviour, IServiceConsumer, IHealthMod
     public IdleBehaviour idleBehaviour;
     public RunningBehaviour runningBehaviour;
     public ParticularHealthModel healthModel { get; protected set; }
-    public ArmAim armAim;
+    //ArmAim desactivado por ahora: el modelo animado tiene el muzzle fijo en su jerarquía, no hay brazo que apuntar.
+    //Para volver a activarlo hay que descomentar las líneas marcadas con "ArmAim" (acá, en CommonChibiSoldier,
+    //ShootAtPlayerBehaviour y CapturingState).
+    //public ArmAim armAim;
+    public ChibiSoldierAnimation soldierAnimation;
     public ShootAtPlayerBehaviour shootAtPlayerBehaviour;
     #endregion
 

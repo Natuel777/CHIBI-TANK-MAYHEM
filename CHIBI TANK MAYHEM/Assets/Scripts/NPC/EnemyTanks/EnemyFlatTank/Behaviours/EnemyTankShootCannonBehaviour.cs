@@ -7,13 +7,15 @@ public class EnemyTankShootCannonBehaviour : IBehaviours, IServiceConsumer
     private BulletType _currentBulletType = BulletType.CommonCannonBullet;
     private CannonBulletFactory _cannonBulletFactory;
     private float _timer = 0f;
-    private readonly float _shootCooldown;
+    private float _shootCooldown;
 
     public EnemyTankShootCannonBehaviour(Transform cannonMuzzle, float shootCooldown)
     {
         _shootCooldown = shootCooldown;
         _cannonMuzzle = cannonMuzzle;
     }
+
+    public void SetShootCooldown(float shootCooldown) => _shootCooldown = shootCooldown;
 
     public void Active(bool value)
     {

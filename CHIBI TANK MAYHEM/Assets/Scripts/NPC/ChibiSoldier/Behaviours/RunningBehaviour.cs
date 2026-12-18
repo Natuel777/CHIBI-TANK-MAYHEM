@@ -18,6 +18,8 @@ public class RunningBehaviour : IBehaviours, IServiceConsumer
 
     public void Active(bool value) {_active = value;}
 
+    public void SetSpeed(float speed) => _flocking.SetSpeed(speed);
+
     public void ArtificialUpdate()
     {
         if(!_active) return;
