@@ -175,6 +175,13 @@ public class CommonTurretBullet : ShooteableObject
         else if(other.TryGetComponent(out CommonChibiSoldier commonChibiSoldier))
         {
             commonChibiSoldier.healthModel?.TakeDamage(Damage);
+
+            //El soldado no tiene barra de vida: sin esta partícula un impacto de 1 de daño sobre 100 de vida no se ve y parece que la bala no pega.
+            if(TryResolveService())
+            {
+                GenericPS ps = _PSFactory.Create(PSType.WallTurretBulletImpact, transform.position, ImpactRotation);
+                ps.Initialize();
+            }
         }
 
         else if(TryResolveService())

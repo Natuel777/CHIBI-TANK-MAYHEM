@@ -18,7 +18,7 @@ public static class GameConfig
     public static float PlayerMaxSpeed { get; private set; } = 8f;
     public static float PlayerCannonCooldown { get; private set; } = 2f;
     public static float TurretBulletDamage { get; private set; } = 1f;
-    public static float SoldierMaxHealth { get; private set; } = 100f;
+    public static float SoldierMaxHealth { get; private set; } = 5f; //Con turretBulletDamage = 1, un soldado muere con 5 impactos de la torreta.
     public static float SoldierMoveSpeed { get; private set; } = 4f;
     #endregion
 
@@ -54,7 +54,7 @@ public static class GameConfig
         PlayerMaxSpeed = Mathf.Max(0f, cfg.GetFloat("playerMaxSpeed", 8f));
         PlayerCannonCooldown = Mathf.Max(0f, cfg.GetFloat("playerCannonCooldown", 2f));
         TurretBulletDamage = Mathf.Max(0f, cfg.GetFloat("turretBulletDamage", 1f));
-        SoldierMaxHealth = Mathf.Max(1f, cfg.GetFloat("soldierMaxHealth", 100f));
+        SoldierMaxHealth = Mathf.Max(1f, cfg.GetFloat("soldierMaxHealth", 5f));
         SoldierMoveSpeed = Mathf.Max(0f, cfg.GetFloat("soldierMoveSpeed", 4f));
 
         #if UNITY_EDITOR
